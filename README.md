@@ -451,7 +451,9 @@ config.global_only_keys = %w[sign_in_code]
 ```
 
 A template with a key can't be deleted: the admin offers no delete, and `destroy` returns false
-with an error on base.
+with an error on base. The admin doesn't change what it's sent by either: its class, event, Global
+and Enabled stay as the app set them; its content can be edited. A missing template is logged as an
+error besides being reported.
 
 #### Only on demand
 

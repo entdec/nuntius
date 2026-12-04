@@ -67,7 +67,9 @@ module Nuntius
     def deliver(key, obj, to: nil, **params)
       template = Template.for_key(key, Nuntius.config.account_for(obj))
       unless template
-        Rails.error.report(MissingTemplate.new("Nuntius: no template for key #{key}"), handled: true, context: {key: key.to_s})
+        message = "Nuntius: no template for key #{key}"
+        Nuntius.config.logger.error(message)
+        Rails.error.report(MissingTemplate.new(message), handled: true, context: {key: key.to_s})
         return []
       end
 

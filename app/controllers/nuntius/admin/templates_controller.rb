@@ -110,6 +110,8 @@ module Nuntius
         permitted.delete(:transport) if @template&.persisted?
         # Old layouts read their values from the template's metadata
         permitted << :metadata_yaml if @template&.old_layout
+        # What the app sends one with a key by stays: its class, when it's sent, global and enabled
+        permitted -= %i[klass event based_on timestamp direction interval interval_amount interval_unit recurrence global enabled] if @template&.key.present?
         # Without config.triggers a template has no when or whom (see Template#compose_event)
         return params.require(:template).permit(*(permitted - WHEN_PARAMS)) unless Nuntius.config.triggers
 

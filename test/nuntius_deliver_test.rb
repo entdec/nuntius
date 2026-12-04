@@ -34,4 +34,11 @@ class Nuntius::DeliverTest < ActiveSupport::TestCase
 
     assert_instance_of Nuntius::MissingTemplate, reported.first
   end
+
+  test "without a template it's logged as an error too" do
+    logged = StringIO.new
+    Nuntius.config.stub(:logger, -> { Logger.new(logged) }) { Nuntius.deliver(:unknown, @user) }
+
+    assert_match(/ERROR.*no template for key unknown/, logged.string)
+  end
 end

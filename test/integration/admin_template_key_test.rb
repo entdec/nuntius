@@ -23,6 +23,15 @@ class AdminTemplateKeyTest < ActionDispatch::IntegrationTest
     assert_equal "sign_in_code", @template.reload.key
   end
 
+  test "what the app sends it by stays: its class, event, global and enabled aren't changed" do
+    @template = Nuntius::Template.create!(description: "Sms code", klass: "User", transport: "sms", event: "on_demand", key: "sms_code", text: "Hi", global: true)
+
+    patch "/nuntius/admin/templates/#{@template.id}", params: {template: {klass: "Account", event: "created", based_on: "event", global: "0", enabled: "0"}}
+
+    @template.reload
+    assert_equal ["User", "on_demand", true, true], [@template.klass, @template.event, @template.global, @template.enabled]
+  end
+
   test "it isn't deleted, and says why" do
     delete "/nuntius/admin/templates/#{@template.id}"
 
