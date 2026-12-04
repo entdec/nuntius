@@ -33,6 +33,20 @@ module Nuntius
       assert_equal "Smith", list.subscribers.first.last_name
     end
 
+    test "imports a UTF-8 CSV that starts with a byte order mark, as one exported for Excel does" do
+      list = Nuntius::List.create!(name: "Test List", slug: "test-list")
+      blob = create_blob("﻿\"naam\";\"first_name\";\"last_name\";\"email\"\n\"Zoë van Dijk\";\"Zoë\";\"van Dijk\";\"zoe@example.com\"")
+
+      payload = imported_subscribers { Nuntius::ImportSubscribersJob.perform_now(list, blob, nil) }
+
+      assert_nil payload[:error]
+      assert_equal 1, payload[:imported]
+      subscriber = list.subscribers.first
+      assert_equal "Zoë", subscriber.first_name
+      assert_equal "van Dijk", subscriber.last_name
+      assert_equal "Zoë van Dijk", subscriber.metadata["naam"]
+    end
+
     test "says what it imported for the app to tell its user" do
       list = Nuntius::List.create!(name: "Test List", slug: "test-list")
       blob = create_blob("first_name,email\nBob,bob@example.com\nAnn,ann@example.com")

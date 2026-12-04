@@ -18,9 +18,8 @@ module Nuntius
       imported = 0
       failed = 0
 
-      detect_column_separator(io)
-
-      CSV.parse(io, headers: true, header_converters: :symbol, converters: ->(v) { v&.strip }, col_sep: @column_separator) do |row|
+      csv = text(io)
+      CSV.parse(csv, headers: true, header_converters: :symbol, converters: ->(v) { v&.strip }, col_sep: column_separator(csv)) do |row|
         row_hash = row.to_h
         attrs = row_hash.slice(*KNOWN_COLUMNS)
         extra = row_hash.except(*KNOWN_COLUMNS).reject { |_, v| v.nil? }
@@ -50,10 +49,16 @@ module Nuntius
       ActiveSupport::Notifications.instrument("import_subscribers.nuntius", list: list, user: user, **result)
     end
 
-    # Detect column separator based on the first 50 bytes of the CSV, it's naive but works for most cases
-    def detect_column_separator(io)
-      @column_separator = io.read(128).include?(";") ? ";" : ","
-      io.rewind
+    # The file as UTF-8 text: a blob opens in binary, and a CSV made for
+    # Excel starts with a byte order mark, which CSV takes for part of the
+    # first header and then refuses its quote
+    def text(io)
+      io.read.to_s.dup.force_encoding(Encoding::UTF_8).delete_prefix("﻿")
+    end
+
+    # The column separator, from the start of the CSV: naive, but works for most cases
+    def column_separator(csv)
+      csv[0, 128].include?(";") ? ";" : ","
     end
   end
 end
