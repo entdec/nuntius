@@ -32,6 +32,15 @@ module Nuntius
     LIQUID_TAGS = /{%(?:(?!%}).)*%}|{{(?:(?!}}).)*}}/
 
     validates :description, presence: true
+    # What the app sends it by (Nuntius.deliver); set by the app, not in the admin
+    validates :key, uniqueness: {scope: :account_id}, allow_nil: true
+    # The app sends it, so it stays
+    before_destroy do
+      next if key.blank?
+
+      errors.add(:base, :sent_by_key, key:)
+      throw :abort
+    end
     validates :from, liquid: true
     validates :to, liquid: true
     validates :subject, liquid: true
@@ -49,6 +58,15 @@ module Nuntius
     scope :on_demand, -> { where(event: ON_DEMAND) }
     # The templates an account sends with: its own and the global ones
     scope :available_to, ->(account) { owned_by(account).or(global) }
+
+    # The template the app sends by a key, for an account: its own enabled
+    # one, else the global one; for a key in config.global_only_keys only
+    # the global one
+    def self.for_key(key, account)
+      keyed = where(key: key.to_s, enabled: true)
+      own = keyed.owned_by(account).first if account && Nuntius.config.global_only_keys.map(&:to_s).exclude?(key.to_s)
+      own || keyed.global.first
+    end
 
     yamlify :metadata
 

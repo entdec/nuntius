@@ -43,6 +43,7 @@
             <% slots = capture do %>
               <div data-tess-edit-target="slot" data-tess-edit-slot="trigger" <%= tag.attributes("data-open": (true if @template.new_record?)) %> hidden>
                 <%= render "trigger", f: plain, template: template %>
+                <%= render "key", template: @template %>
                 <div class="mt-4"><%= f.check_box :enabled, switch: true %></div>
                 <% if Nuntius.config.can_create_global %>
                   <div class="mt-4"><%= f.check_box :global, description: t(".global_hint") %></div>
@@ -71,6 +72,7 @@
             <% end %>
 
             <%= render "trigger", f: plain, template: template %>
+            <%= render "key", template: @template %>
 
             <div class="mt-4 grid grid-cols-12 gap-4">
               <div class="col-span-2 sm:col-span-1"><%= f.check_box :enabled, switch: true %></div>

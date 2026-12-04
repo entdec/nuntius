@@ -5,6 +5,7 @@ nl:
   activerecord:
     errors:
       messages:
+        sent_by_key: "wordt door de app verstuurd als %{key} en kan daarom niet verwijderd worden"
         invalid_yaml: "is geen geldige YAML: %{problem}"
         other_account: hoort bij een ander account
       models:
@@ -367,6 +368,7 @@ nl:
           layout_hint: "De e-mail bewerk je in het tabblad Ontwerp, binnen deze huisstijl. Sla op nadat je er een hebt gekozen."
           layout_moves: "De eigen inhoud verhuist bij opslaan naar de gekozen huisstijl."
           global_hint: Gebruikt voor elk account, niet alleen dit
+          key: "Wordt door de app verstuurd als %{key}: aan te passen, niet te verwijderen."
           metadata_variables: "Het ontwerp van dit sjabloon leest nog metadata, die gaat verdwijnen:"
           old_layout_metadata_variables: "De oude huisstijl of tekst leest metadata, wat ontwerpen in de e-maileditor niet zouden moeten doen. Zet deze na het omzetten op een andere manier in het ontwerp:"
           old_layout: "Dit sjabloon gebruikt nog de oude huisstijl %{name}. Die blijft werken tot het sjabloon is omgezet."

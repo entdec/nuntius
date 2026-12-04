@@ -37,7 +37,11 @@ module Nuntius
 
       column(:global)
 
+      # Its key, for the delete action: the app sends one with a key, so it stays
+      internal(:key)
+
       action :delete do
+        show ->(template) { template.key.blank? }
         link { |template| nuntius.admin_template_path(template) }
         icon Nuntius.config.icons[:delete]
         link_attributes data: {"turbo-confirm": "Are you sure you want to delete the template?", "turbo-method": :delete}

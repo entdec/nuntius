@@ -426,6 +426,33 @@ template.deliver_to(contract, source: automation_run, conditions: false)
 A message's page shows both, linked as the tables link a message's object (`config.object_path`,
 else a route of the app or the engine it's from).
 
+#### By key
+
+A message your app's feature doesn't work without, like a sign-in code, is sent by a key rather than
+an event: the template's `key`, which your app sets (a data migration, say; the admin shows it but
+doesn't change it), unique per account:
+
+```ruby
+Nuntius.deliver(:sign_in_code, user, token: "123456")
+Nuntius.deliver(:invoice_issued, invoice, to: "{{ invoice.email }}")
+```
+
+It sends the account's own enabled template with that key, else the global one, whatever its event
+and conditions, and also with `config.triggers` off. The params are its Liquid variables, `to:`
+sends it to others than its To. It returns the messages. Without a template it sends nothing,
+reports a `Nuntius::MissingTemplate` (`Rails.error.report`) and returns `[]`, so the request
+sending it doesn't fail on it.
+
+A key whose message an account mustn't change goes in `config.global_only_keys`: only the global
+template is sent by it, never an account's own.
+
+```ruby
+config.global_only_keys = %w[sign_in_code]
+```
+
+A template with a key can't be deleted: the admin offers no delete, and `destroy` returns false
+with an error on base.
+
 #### Only on demand
 
 An app that decides itself when to send, and to whom (by automations of its own, say), can switch

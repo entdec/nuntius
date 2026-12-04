@@ -5,6 +5,7 @@ en:
   activerecord:
     errors:
       messages:
+        sent_by_key: "is sent by the app as %{key}, so it can't be deleted"
         invalid_yaml: "is not valid YAML: %{problem}"
         other_account: belongs to another account
       models:
@@ -354,6 +355,7 @@ en:
           layout_hint: "The email is edited in the Design tab, inside this layout. Save after choosing one."
           layout_moves: "Its own content moves into the layout chosen when it is saved."
           global_hint: Used for every account, not only this one
+          key: "Sent by the app as %{key}: it can be changed, not deleted."
           metadata_variables: "This template's design still reads metadata, which is going away:"
           old_layout_metadata_variables: "Its old layout or body reads metadata, which designs in the email editor shouldn't. After converting, put these in the design another way:"
           old_layout: "This template still uses the old layout %{name}. It keeps working until it is converted."

@@ -19,6 +19,9 @@ module Nuntius
 
   class Error < StandardError; end
 
+  # No template for a key Nuntius.deliver was asked to send
+  class MissingTemplate < Error; end
+
   class << self
     #
     # Sends the templates for a trigger of the object: a state it went to, a
@@ -49,6 +52,26 @@ module Nuntius
         job.set(wait: options[:wait]) if options[:wait]
         job.perform_later(obj, name.to_s, params)
       end
+    end
+
+    #
+    # Sends the template the app knows by its key (Template#key, for the
+    # object's account, see Template.for_key), whatever its event or
+    # conditions and also with config.triggers off: a message the app's
+    # feature doesn't work without. To whom its To says, or to. Returns its
+    # messages; none, reported, without a template, so the request sending it
+    # doesn't fail on it.
+    #
+    #   Nuntius.deliver(:sign_in_code, user, token: "123456")
+    #
+    def deliver(key, obj, to: nil, **params)
+      template = Template.for_key(key, Nuntius.config.account_for(obj))
+      unless template
+        Rails.error.report(MissingTemplate.new("Nuntius: no template for key #{key}"), handled: true, context: {key: key.to_s})
+        return []
+      end
+
+      template.deliver_to(obj, params.stringify_keys, to:, conditions: false)
     end
 
     # Deprecated: Nuntius.fire, by the trigger's name. A state machine event

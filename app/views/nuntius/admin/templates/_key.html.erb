@@ -1,0 +1,4 @@
+<%# The key the app sends it by (Nuntius.deliver), set by the app: shown, not edited %>
+<% if template.key.present? %>
+  <p class="nuntius-template-key mt-4 text-sm text-gray-600 dark:text-gray-400"><%= t("nuntius.admin.templates.edit.key", key: template.key) %></p>
+<% end %>

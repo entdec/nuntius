@@ -114,6 +114,10 @@ module Nuntius
     # the admin offers none of it. Conditions and To stay stored, unused; a
     # template's event and timing go when it's saved.
     option :triggers, default: true
+    # The template keys (Nuntius.deliver) only a global template is sent by,
+    # never an account's own: messages an account mustn't change, as a
+    # sign-in code
+    option :global_only_keys, default: []
     # Whether a list's page has Nuntius' Import of subscribers from a CSV; false for an app with its own import
     option :subscribers_import, default: true
     # The hour from which templates about a date (a birthday) are sent on it
