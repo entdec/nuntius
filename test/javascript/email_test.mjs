@@ -19,3 +19,9 @@ test("From, To and the tracking show in a template's editor, all but To in a cam
   assert.deepEqual(shown({ campaign: true }), ["data.from", "data.linkTracking", "data.openTracking"])
   assert.deepEqual(shown({}), [])
 })
+
+test("To doesn't show when the template's editor says it has no recipients", () => {
+  const to = getBlock("email").fields.flatMap((group) => group.fields).find((field) => field.key === "data.to")
+  assert.equal(to.visible(null, { options: { template: true, recipients: false } }), false)
+  assert.equal(to.visible(null, { options: { template: true } }), true)
+})

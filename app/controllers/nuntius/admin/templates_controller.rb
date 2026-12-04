@@ -7,6 +7,9 @@ module Nuntius
     class TemplatesController < ApplicationAdminController
       include Nuntius::EmailDesignParams
 
+      # When and to whom a template sends, which config.triggers false leaves out
+      WHEN_PARAMS = %i[auto_description event based_on timestamp direction interval interval_amount interval_unit recurrence timebased_limit to].freeze
+
       before_action :set_objects, except: [:index]
 
       def index
@@ -107,6 +110,9 @@ module Nuntius
         permitted.delete(:transport) if @template&.persisted?
         # Old layouts read their values from the template's metadata
         permitted << :metadata_yaml if @template&.old_layout
+        # Without config.triggers a template has no when or whom (see Template#compose_event)
+        return params.require(:template).permit(*(permitted - WHEN_PARAMS)) unless Nuntius.config.triggers
+
         params.require(:template).permit(*permitted, conditions: [:match, rules: %i[variable operator value value_to]])
       end
     end

@@ -314,9 +314,11 @@ module Nuntius
 
     private
 
-    # From, To and the rest of DESIGN_ATTRIBUTES are edited in its editor's root
+    # From, To and the rest of DESIGN_ATTRIBUTES are edited in its editor's root;
+    # To not without config.triggers, where whom it goes to is the sender's
     def design_attributes
-      {"from" => :from, "to" => :to}.merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
+      recipient = Nuntius.config.triggers ? {"to" => :to} : {}
+      {"from" => :from}.merge(recipient).merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
     end
 
     def move_translations

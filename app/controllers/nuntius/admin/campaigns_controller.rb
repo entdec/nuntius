@@ -120,6 +120,9 @@ module Nuntius
         permitted = %i[name transport layout_id list_id from subject text html open_tracking link_tracking publish_at]
         # What it sends is chosen when it's made (see new)
         permitted.delete(:transport) if @campaign&.persisted?
+        # Without config.triggers a campaign has no conditions
+        return params.require(:campaign).permit(*permitted) unless Nuntius.config.triggers
+
         params.require(:campaign).permit(*permitted, conditions: [:match, rules: %i[variable operator value value_to]])
       end
     end

@@ -41,7 +41,9 @@
             <div data-tess-edit-target="slot" data-tess-edit-slot="audience" hidden>
               <%= f.collection_select :list_id, @lists, :id, :name, {include_blank: true, description: t(".list_hint")} %>
               <%# If [all] of the following conditions are met: [Subscriber › Tags] [contains] [vip] %>
-              <div class="mt-4"><%= nuntius_conditions f %></div>
+              <% if Nuntius.config.triggers %>
+                <div class="mt-4"><%= nuntius_conditions f %></div>
+              <% end %>
             </div>
             <% if editor == :email %>
               <div data-tess-edit-target="slot" data-tess-edit-slot="layout" hidden>
@@ -68,7 +70,9 @@
               <% end %>
             </div>
             <%# If [all] of the following conditions are met: [Subscriber › Tags] [contains] [vip] %>
-            <div class="col-span-12"><%= nuntius_conditions f %></div>
+            <% if Nuntius.config.triggers %>
+              <div class="col-span-12"><%= nuntius_conditions f %></div>
+            <% end %>
             <% if @campaign.email? %>
               <div class="col-span-12 sm:col-span-4"><%= f.check_box :link_tracking, switch: true %></div>
               <div class="col-span-12 sm:col-span-4"><%= f.check_box :open_tracking, switch: true %></div>

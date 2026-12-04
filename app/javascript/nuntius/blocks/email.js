@@ -33,7 +33,8 @@ export const recipient = (before) => ({
   before,
   fields: [
     { key: "data.from", label: "From", type: "text", liquid: "output", visible: sends, hint: "The provider's sender when empty." },
-    { key: "data.to", label: "To", type: "text", liquid: "output", visible: template }
+    // Not when whom it goes to is the sender's (config.triggers false in the app)
+    { key: "data.to", label: "To", type: "text", liquid: "output", visible: (node, editor) => template(node, editor) && editor.options.recipients !== false }
   ]
 })
 

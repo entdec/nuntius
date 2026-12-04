@@ -3,6 +3,19 @@
     or based on [a time] when [User] [Born on] [is in] [4] [weeks] [every year],
     or [on demand] for [Contact]: sent by the app (Template#deliver_to).
     The description controller reads it, around it in edit. f is Rails' own builder (nuntius_plain_form): its fields are pills. %>
+<% unless Nuntius.config.triggers %>
+  <%# Without config.triggers a template is sent when the app asks for it: only what it sends, and for which class %>
+  <div class="nuntius-sentence flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700" data-nuntius--description-target="sentence">
+    <span data-description-skip><%= t(".send_via") %></span>
+    <span class="font-medium text-gray-900"><%= nuntius_transport_name(template.transport) %></span>
+    <%= f.hidden_field :transport %>
+    <span><%= t(".for") %></span>
+    <%= entdec_pill_select f, :klass, template.klass_options, selected: template.klass, tone: :neutral %>
+  </div>
+  <% if template.errors[:klass].any? %>
+    <div class="mt-2 text-sm text-red-600" role="alert"><%= template.errors.full_messages_for(:klass).to_sentence %></div>
+  <% end %>
+<% else %>
 <div class="grid grid-cols-12 gap-4">
   <div class="nuntius-sentence col-span-12 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700" data-nuntius--description-target="sentence">
     <span data-description-skip><%= t(".send_via") %></span>
@@ -78,3 +91,4 @@
     </div>
   <% end %>
 </div>
+<% end %>
