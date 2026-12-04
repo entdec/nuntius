@@ -26,7 +26,8 @@ module Nuntius
     attribute :direction, :string
     attribute :interval_amount, :string
     attribute :interval_unit, :string
-    before_validation :compose_event, if: -> { self[:based_on].present? }
+    # Without config.triggers every template is sent on demand
+    before_validation :compose_event, if: -> { self[:based_on].present? || !Nuntius.config.triggers }
 
     LIQUID_TAGS = /{%(?:(?!%}).)*%}|{{(?:(?!}}).)*}}/
 
@@ -334,7 +335,7 @@ module Nuntius
     # before_ or after_ its timestamp, an interval and a recurrence; on demand
     # is its own event, without either
     def compose_event
-      if based_on == "on_demand"
+      if based_on == "on_demand" || !Nuntius.config.triggers
         self.event = ON_DEMAND
         self.interval = nil
         self.recurrence = nil

@@ -114,3 +114,26 @@ module Nuntius
     end
   end
 end
+
+module Nuntius
+  # With config.triggers off, a template is sent on demand only
+  class TemplateTriggersOffTest < ActiveSupport::TestCase
+    include TriggersOff
+
+    test "a template saved is sent on demand, its timing cleared" do
+      template = Template.create!(description: "Born", klass: "User", transport: "mail", event: "before_born_on", interval: "2 weeks", recurrence: "yearly", html: "Hi")
+
+      assert_equal "on_demand", template.event
+      assert_nil template.interval
+      assert_nil template.recurrence
+    end
+
+    test "its conditions and to stay stored" do
+      template = Template.create!(description: "W", klass: "User", transport: "mail", event: "active", to: "a@example.com", html: "Hi",
+        conditions: {"match" => "all", "rules" => [{"variable" => "user.state", "operator" => "is", "value" => "active"}]})
+
+      assert_equal "a@example.com", template.to
+      assert_equal 1, template.conditions["rules"].size
+    end
+  end
+end

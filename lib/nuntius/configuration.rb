@@ -107,6 +107,12 @@ module Nuntius
     option :icons, default: FREE_ICONS
     option :jobs_queue_name, default: "message"
     option :allow_custom_events, default: false
+    # Whether Nuntius decides when to send: templates on events and times, and
+    # templates' and campaigns' conditions. False for an app that decides that
+    # itself (by automations of its own): templates are sent only when asked
+    # (Template#deliver_to), saved as on demand, conditions aren't checked, and
+    # the admin offers none of it. What templates had stays stored, unused.
+    option :triggers, default: true
     # Whether a list's page has Nuntius' Import of subscribers from a CSV; false for an app with its own import
     option :subscribers_import, default: true
     # The hour from which templates about a date (a birthday) are sent on it
