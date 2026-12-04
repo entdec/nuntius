@@ -49,7 +49,7 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
     template = template(to: "kept@example.com")
 
     patch "/nuntius/admin/templates/#{template.id}", params: {template: {event: "active", based_on: "event", interval: "1 day", to: "x@example.com",
-      conditions: {match: "all", rules: {"0" => {variable: "user.email", operator: "is", value: "x"}}}}}
+                                                                         conditions: {match: "all", rules: {"0" => {variable: "user.email", operator: "is", value: "x"}}}}}
 
     template.reload
     assert_equal "on_demand", template.event
