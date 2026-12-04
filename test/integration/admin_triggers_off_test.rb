@@ -47,6 +47,7 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
 
   test "an event, conditions or To sent anyway aren't saved" do
     template = template(to: "kept@example.com")
+    template.update_columns(conditions: {"match" => "all", "rules" => [{"variable" => "user.state", "operator" => "is", "value" => "active"}]})
 
     patch "/nuntius/admin/templates/#{template.id}", params: {template: {event: "active", based_on: "event", interval: "1 day", to: "x@example.com",
                                                                          conditions: {match: "all", rules: {"0" => {variable: "user.email", operator: "is", value: "x"}}}}}
@@ -55,7 +56,7 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
     assert_equal "on_demand", template.event
     assert_nil template.interval
     assert_equal "kept@example.com", template.to
-    assert_equal [], Nuntius::Conditions.new(template.conditions).rules
+    assert_equal ["active"], template.conditions["rules"].map { |rule| rule["value"] }
   end
 
   test "a To in the editor's document isn't saved" do
@@ -77,7 +78,8 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
     assert_select "[name='campaign[publish_at]']"
     assert_select "[name^='campaign[conditions]']", count: 0
 
+    campaign.update_columns(conditions: {"match" => "all", "rules" => [{"variable" => "subscriber.first_name", "operator" => "is", "value" => "kept"}]})
     patch "/nuntius/admin/campaigns/#{campaign.id}", params: {campaign: {conditions: {match: "all", rules: {"0" => {variable: "subscriber.first_name", operator: "is", value: "x"}}}}}
-    assert_equal [], Nuntius::Conditions.new(campaign.reload.conditions).rules
+    assert_equal ["kept"], campaign.reload.conditions["rules"].map { |rule| rule["value"] }
   end
 end

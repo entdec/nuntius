@@ -37,9 +37,9 @@ keep events, timing and conditions as they are.
   - The description isn't made from a trigger sentence that's no longer
     there: it's typed.
 - **Model**: a template saved gets the event `on_demand` (`compose_event`,
-  `based_on` taken as on demand), so nothing needs migrating. What it had
-  (event, interval, conditions, to) stays stored and unused; switching the
-  option back on brings it back.
+  `based_on` taken as on demand), so nothing needs migrating. Its conditions
+  and to stay stored and unused, and apply again when the option is back on;
+  its event and timing stay only until it's saved.
 - **Sending**
   - `Nuntius.fire` and `Nuntius.event`, and the transaction outbox
     (`EventsTransaction`), send nothing.

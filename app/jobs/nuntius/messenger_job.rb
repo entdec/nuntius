@@ -5,6 +5,8 @@ module Nuntius
   class MessengerJob < ApplicationJob
     def perform(obj, event, params = {})
       return unless obj
+      # A job queued before config.triggers was switched off sends nothing either
+      return unless Nuntius.config.triggers
 
       ActiveRecord::Base.transaction do
         messenger = Nuntius::BaseMessenger.messenger_for_obj(obj).new(obj, event, params)

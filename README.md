@@ -441,13 +441,13 @@ Then templates and campaigns are content, as a document template is:
   conditions, send limit or To in the admin, and its description typed. Your app sends it with
   `deliver_to`, giving `to:` (without it the To the template had before still applies).
 - `Nuntius.fire`, a state machine transition and the time based job send nothing; an event
-  recorded before the switch is dropped.
+  recorded, or a job queued, before the switch is dropped.
 - Templates' and campaigns' conditions aren't checked. A campaign keeps its list and publish time.
 
-What templates and campaigns had (events, intervals, conditions, To) stays stored and comes back
-when the option is on again. Switching it off stops every template that goes by an event or a
-time, so send those another way first, also the messages your app's own features need (a sign-in
-code).
+Conditions and To stay stored and apply again when the option is on again. A template's event and
+timing stay until it's next saved while the option is off, which makes it on demand for good.
+Switching it off stops every template that goes by an event or a time, so send those another way
+first, also the messages your app's own features need (a sign-in code).
 
 A message says what sent it with `campaign?`, or `on_demand?`, `event_based?` and `time_based?`
 from its template as it is now, so a provider's settings can send them through another server:

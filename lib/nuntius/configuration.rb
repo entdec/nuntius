@@ -111,7 +111,8 @@ module Nuntius
     # templates' and campaigns' conditions. False for an app that decides that
     # itself (by automations of its own): templates are sent only when asked
     # (Template#deliver_to), saved as on demand, conditions aren't checked, and
-    # the admin offers none of it. What templates had stays stored, unused.
+    # the admin offers none of it. Conditions and To stay stored, unused; a
+    # template's event and timing go when it's saved.
     option :triggers, default: true
     # Whether a list's page has Nuntius' Import of subscribers from a CSV; false for an app with its own import
     option :subscribers_import, default: true
