@@ -9,4 +9,12 @@ module TriggersOff
     setup { Nuntius.config.triggers = false }
     teardown { Nuntius.config.triggers = true }
   end
+
+  # Runs the block with config.triggers off
+  def self.off
+    Nuntius.config.triggers = false
+    yield
+  ensure
+    Nuntius.config.triggers = true
+  end
 end

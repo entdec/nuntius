@@ -107,5 +107,19 @@ module Nuntius
       assert_empty campaign.messages
       assert campaign.reload.draft?
     end
+
+    test "with config.triggers off its conditions aren't checked" do
+      list = nuntius_lists(:valentines)
+      list.subscribers.create!(email: "juliet@example.com", first_name: "Juliet")
+      campaign = campaign_in(blocks_layout, list: list)
+      campaign.conditions = {"match" => "all", "rules" => {"0" => {"variable" => "subscriber.first_name", "operator" => "is", "value" => "juliet"}}}
+      campaign.state = "sending"
+      campaign.save!
+
+      TriggersOff.off { perform_enqueued_jobs { DeliverCampaignService.perform(campaign: campaign) } }
+
+      assert_equal list.subscribers.subscribed.count, campaign.messages.count
+      assert_operator campaign.messages.count, :>, 1
+    end
   end
 end

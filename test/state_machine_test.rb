@@ -139,3 +139,33 @@ class Nuntius::StateMachineTest < ActiveSupport::TestCase
     assert_equal 0, Nuntius::Event.count
   end
 end
+
+# With config.triggers off, a transition sends nothing
+class Nuntius::StateMachineTriggersOffTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include TriggersOff
+
+  setup do
+    @user = User.create!(name: "test", email: "test@example.com")
+    Nuntius::Template.create!(description: "template2", klass: "User", transport: "mail", event: "active", to: "test@example.org", html: "Hello")
+    Nuntius::Template.update_all(event: "active")
+  end
+
+  test "a transition sends nothing" do
+    perform_enqueued_jobs(only: [Nuntius::MessengerJob]) do
+      User.transaction { @user.activate! }
+    end
+
+    assert_performed_jobs 0
+    assert_equal 0, Nuntius::Event.count
+  end
+
+  test "an event recorded before is dropped, not sent" do
+    Nuntius::Event.create!(transitionable_type: "User", transitionable_id: @user.id, transition_to: "active", transition_attribute: "state", transition_event: "activate", transition_from: "pending")
+
+    perform_enqueued_jobs(only: [Nuntius::MessengerJob]) { @user.dispatch_nuntius_events }
+
+    assert_performed_jobs 0
+    assert_equal 0, Nuntius::Event.count
+  end
+end

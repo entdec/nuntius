@@ -42,11 +42,12 @@ module Nuntius
     # Template#new_messages), and dispatches the messages to transports: those
     # whose conditions are met. Returns the messages. to and from send them to
     # and from others than the templates say (Template#new_messages);
-    # conditions: false sends them whatever their conditions.
+    # conditions: false sends them whatever their conditions, as config.triggers
+    # false does.
     def dispatch(filtered_templates, to: nil, from: nil, conditions: true, source: nil)
       filtered_templates.flat_map do |template|
         assigns = liquid_context
-        next [] if conditions && !template.conditions_met?(assigns.merge("template" => template))
+        next [] if conditions && Nuntius.config.triggers && !template.conditions_met?(assigns.merge("template" => template))
 
         template.layout = override_layout(template.layout)
         transport = Nuntius::BaseTransport.class_from_name(template.transport).new
@@ -65,7 +66,7 @@ module Nuntius
     # Whether it sends the template: the object's account sends with it, and
     # its conditions are met
     def sends?(template)
-      templates.exists?(template.id) && template.conditions_met?(liquid_context.merge("template" => template))
+      templates.exists?(template.id) && (!Nuntius.config.triggers || template.conditions_met?(liquid_context.merge("template" => template)))
     end
 
     # Allow messengers to override the selected layout

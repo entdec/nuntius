@@ -32,7 +32,7 @@ module Nuntius
       transporter = BaseTransport.class_from_name(campaign.transport).new
       campaign.list.subscribers.subscribed.each do |subscriber|
         break if campaign.reload.cancelled?
-        next unless campaign.conditions_met?(assigns_for(subscriber))
+        next if Nuntius.config.triggers && !campaign.conditions_met?(assigns_for(subscriber))
 
         transporter.deliver(new_message(subscriber))
       end

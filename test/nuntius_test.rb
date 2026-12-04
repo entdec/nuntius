@@ -55,3 +55,18 @@ class Nuntius::Test < ActiveSupport::TestCase
     assert Nuntius.templates?(user, :created)
   end
 end
+
+# With config.triggers off, Nuntius sends nothing by itself
+class Nuntius::TriggersOffTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include TriggersOff
+
+  test "fire sends nothing" do
+    user = User.create!(name: "test", email: "test@example.com")
+    Nuntius::Template.create!(description: "Active", klass: "User", transport: "mail", event: "active", to: "test@example.org", html: "Hi")
+    Nuntius::Template.update_all(event: "active")
+
+    assert_no_enqueued_jobs(only: Nuntius::MessengerJob) { Nuntius.fire(:active, user) }
+    refute Nuntius.templates?(user, :active)
+  end
+end

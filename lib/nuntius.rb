@@ -32,8 +32,10 @@ module Nuntius
     #
     #   Nuntius.fire(:shipped, {shipped: {to: "test@example.com", ref: "Test-123"}}, attachments: [{url: "https://example.com"}])
     #
+    # With config.triggers off it sends nothing: the app sends templates itself.
     def fire(name, obj, params = {})
       return unless name
+      return unless Nuntius.config.triggers
       return unless obj.is_a?(Hash) || obj.nuntiable?
       return unless templates?(obj, name)
 
@@ -82,7 +84,10 @@ module Nuntius
       ActiveRecord::Base.connection.table_exists? "active_storage_attachments"
     end
 
+    # Whether the object has templates for a trigger; none with config.triggers off
     def templates?(obj, event)
+      return false unless Nuntius.config.triggers
+
       messenger = Nuntius::BaseMessenger.messenger_for_obj(obj).new(obj, event)
       return false unless messenger.handles_event?
 

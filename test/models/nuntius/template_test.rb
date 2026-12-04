@@ -135,5 +135,13 @@ module Nuntius
       assert_equal "a@example.com", template.to
       assert_equal 1, template.conditions["rules"].size
     end
+
+    test "deliver_to sends whatever its conditions" do
+      user = User.create!(name: "test", email: "test@example.com")
+      template = Template.create!(description: "W", klass: "User", transport: "mail", to: "a@example.com", html: "Hi",
+        conditions: {"match" => "all", "rules" => [{"variable" => "user.state", "operator" => "is", "value" => "active"}]})
+
+      assert_equal 1, template.deliver_to(user).size
+    end
   end
 end

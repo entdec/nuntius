@@ -12,6 +12,8 @@ module Nuntius
     # starting the next) would find the same objects not sent yet, and send
     # them again. It leaves them to the run that's going.
     def perform
+      # An app that sends templates itself has none on a time
+      return unless Nuntius.config.triggers
       return unless lock("pg_try_advisory_lock")
 
       begin

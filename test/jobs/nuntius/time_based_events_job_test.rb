@@ -266,4 +266,21 @@ module Nuntius
       Nuntius::Message.where(template: template, nuntiable: object).count
     end
   end
+
+  # With config.triggers off, time based templates send nothing
+  class TimeBasedEventsJobTriggersOffTest < ActiveJob::TestCase
+    include TriggersOff
+
+    test "sends nothing" do
+      template = Nuntius::Template.create!(description: "template1", klass: "Account", transport: "mail", event: "on_demand", to: "test@example.org", html: "Hello", created_at: 1.month.ago)
+      template.update_columns(event: "after_created_at", interval: "5 days")
+      accounts(:one).update!(created_at: 5.days.ago)
+
+      assert_no_difference -> { Nuntius::Message.count } do
+        perform_enqueued_jobs only: [Nuntius::MessengerJob, Nuntius::TimebasedEventsJob] do
+          Nuntius::TimebasedEventsJob.perform_now
+        end
+      end
+    end
+  end
 end
