@@ -426,6 +426,29 @@ template.deliver_to(contract, source: automation_run, conditions: false)
 A message's page shows both, linked as the tables link a message's object (`config.object_path`,
 else a route of the app or the engine it's from).
 
+#### Only on demand
+
+An app that decides itself when to send, and to whom (by automations of its own, say), can switch
+Nuntius' own when off:
+
+```ruby
+config.triggers = false
+```
+
+Then templates and campaigns are content, as a document template is:
+
+- A template is *Send via [Email] for [Contact]*: saved as on demand, with no event, time,
+  conditions, send limit or To in the admin, and its description typed. Your app sends it with
+  `deliver_to`, giving `to:` (without it the To the template had before still applies).
+- `Nuntius.fire`, a state machine transition and the time based job send nothing; an event
+  recorded before the switch is dropped.
+- Templates' and campaigns' conditions aren't checked. A campaign keeps its list and publish time.
+
+What templates and campaigns had (events, intervals, conditions, To) stays stored and comes back
+when the option is on again. Switching it off stops every template that goes by an event or a
+time, so send those another way first, also the messages your app's own features need (a sign-in
+code).
+
 A message says what sent it with `campaign?`, or `on_demand?`, `event_based?` and `time_based?`
 from its template as it is now, so a provider's settings can send them through another server:
 

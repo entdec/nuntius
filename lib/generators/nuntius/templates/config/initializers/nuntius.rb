@@ -9,6 +9,8 @@ Nuntius.setup do |config|
   config.transport :sms
   config.transport :voice
   config.allow_custom_events = true
+  # false when your app decides when to send: templates only on demand, no conditions (see the README's Only on demand)
+  # config.triggers = false
 
   config.provider :smtp, transport: :mail, settings: lambda { |_message|
     {
