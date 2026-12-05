@@ -115,6 +115,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 
 ### Fixed
 
+- A message whose inline images or attachments weren't uploaded yet when its delivery ran (they're uploaded once their transaction commits) is tried again a few seconds later, up to five times, instead of staying pending with `ActiveStorage::FileNotFoundError`.
 - The `attach` tag attaches a URL over http(s) only: `{% attach 'file:///…' %}` in a template's text attached a file of the server, which anyone writing templates in the admin could send themselves. It also no longer fails without a message to attach to (a preview).
 - A state machine event could be sent twice when its object was committed again while the event was being dispatched, for example by a job that attaches a file to it while the messenger still renders its attachments. The events are now claimed before they're dispatched, so only one commit sends them.
 - `Nuntius::CampaignPublishJob` raised instead of publishing the campaigns that were due.

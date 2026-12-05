@@ -3,6 +3,9 @@
 # This job will be called only once for each provider sent out to deliver the job
 module Nuntius
   class TransportDeliveryJob < ApplicationJob
+    # A message's inline images and attachments are uploaded once their transaction commits, which this job can
+    # run before: their files aren't there yet. Tried again a little later, rather than left pending.
+    retry_on ActiveStorage::FileNotFoundError, wait: 5.seconds, attempts: 5
     def perform(provider_name, message)
       return if message.delivered_or_blocked?
       return if message.parent_message&.delivered_or_blocked?
