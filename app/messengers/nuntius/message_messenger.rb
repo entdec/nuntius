@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Nuntius
-  class MessageMessenger < ApplicationMessenger
-    template_scope ->(screening) { all }
+  # Its own class, not the app's ApplicationMessenger: an app needn't have one
+  class MessageMessenger < BaseMessenger
+    template_scope ->(message) { all }
   end
 end
