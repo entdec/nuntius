@@ -80,6 +80,25 @@ nl:
       message: Bericht
       subscriber: Abonnee
       template: Sjabloon
+      # By their full names (Nuntius::Message: nuntius/message), as Rails looks them up, with their plurals
+      nuntius/campaign:
+        one: Campagne
+        other: Campagnes
+      nuntius/layout:
+        one: Huisstijl
+        other: Huisstijlen
+      nuntius/list:
+        one: Lijst
+        other: Lijsten
+      nuntius/message:
+        one: Bericht
+        other: Berichten
+      nuntius/subscriber:
+        one: Abonnee
+        other: Abonnees
+      nuntius/template:
+        one: Sjabloon
+        other: Sjablonen
   menu:
     nuntius:
       campaigns:

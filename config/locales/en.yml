@@ -67,6 +67,25 @@ en:
       message: Message
       subscriber: Subscriber
       template: Template
+      # By their full names (Nuntius::Message: nuntius/message), as Rails looks them up, with their plurals
+      nuntius/campaign:
+        one: Campaign
+        other: Campaigns
+      nuntius/layout:
+        one: Layout
+        other: Layouts
+      nuntius/list:
+        one: List
+        other: Lists
+      nuntius/message:
+        one: Message
+        other: Messages
+      nuntius/subscriber:
+        one: Subscriber
+        other: Subscribers
+      nuntius/template:
+        one: Template
+        other: Templates
   menu:
     nuntius:
       campaigns:

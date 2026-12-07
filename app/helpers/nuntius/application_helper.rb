@@ -153,9 +153,12 @@ module Nuntius
     end
 
     # A message's HTML for the browser: its embedded images (cid:) come from storage
+    # A message's HTML to look at: its inline images from its attachments, and its own page in place of
+    # {{message_url}}, which sending replaces but a message not (yet) sent, pending or blocked, still has
     def message_html(message)
       images = message.attachments.select(&:inline).index_by(&:content_id)
-      html = message.html.to_s.gsub(/cid:([^"'\s)]+)/) do |reference|
+      html = message.html.to_s.gsub("{{message_url}}") { nuntius.message_path(message.id) }
+      html = html.gsub(/cid:([^"'\s)]+)/) do |reference|
         image = images[Regexp.last_match(1)]
         image ? main_app.rails_blob_path(image, disposition: "inline") : reference
       end
