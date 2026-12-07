@@ -79,6 +79,7 @@ en:
       recipient: "Recipient"
       repeat: "Repeat"
       sender: "Sender"
+      sending: "Sending"
       sends_the_image_with_every_email_instead_of_linking_to_it_la: "Sends the image with every email instead of linking to it. Larger emails, but it shows without loading images."
       shown_after_the_subject_in_most_inboxes: "Shown after the subject in most inboxes."
       shown_in_notifications_and_when_there_are_no_blocks: "Shown in notifications, and when there are no blocks."

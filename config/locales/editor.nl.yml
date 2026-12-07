@@ -79,6 +79,7 @@ nl:
       recipient: "Ontvanger"
       repeat: "Herhalen"
       sender: "Afzender"
+      sending: "Verzending"
       sends_the_image_with_every_email_instead_of_linking_to_it_la: "Verstuurt de afbeelding met elke e-mail in plaats van ernaar te linken. Grotere e-mails, maar hij is zichtbaar zonder afbeeldingen te laden."
       shown_after_the_subject_in_most_inboxes: "In de meeste inboxen getoond na het onderwerp."
       shown_in_notifications_and_when_there_are_no_blocks: "Getoond in meldingen, en als er geen blokken zijn."

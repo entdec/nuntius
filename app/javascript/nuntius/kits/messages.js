@@ -11,7 +11,7 @@ import { registerBlock, registerKit } from "tess_edit/core/registry"
 import { createDocument } from "tess_edit/core/document"
 import { t } from "tess_edit/core/i18n"
 import { highlightHtml } from "tess_edit/ui/code_input"
-import { audience, recipient, when } from "nuntius/blocks/email"
+import { audience, recipient, sending, when } from "nuntius/blocks/email"
 
 const escape = (text) => String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
@@ -194,7 +194,7 @@ for (const [key, name] of Object.entries(NAMES)) {
     icon: "root",
     kits: [key],
     defaults: () => ({ data: { text: "", ...(MESSAGE[key].some((field) => field.key === "data.payload") ? { payload: "" } : {}) } }),
-    fields: [when(), audience(), recipient(), { title: "Message", fields: MESSAGE[key] }],
+    fields: [when(), sending(), audience(), recipient(), { title: "Message", fields: MESSAGE[key] }],
     render: { [key]: () => "" }
   })
 }

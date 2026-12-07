@@ -59,8 +59,8 @@
                 </div>
               <% end %>
             <% end %>
-            <%# Without config.triggers whom it goes to is the sender's: the editor has no To %>
-            <% editor_options = Nuntius.config.triggers ? {template: true} : {template: true, recipients: false} %>
+            <%# Without config.triggers the app sends it, to whom it says: the editor has no When nor To, its Sending instead %>
+            <% editor_options = Nuntius.config.triggers ? {template: true} : {template: true, triggers: false, recipients: false} %>
             <% editor_options[:fromSlot] = true if @template.from_by_app? %>
             <% if editor == :email %>
               <%= render "nuntius/admin/shared/email_editor", record: @template, name: "template", document: @template.editor_document, lock: Nuntius::Concerns::EmailDesigned::EDITOR_LOCK, **nuntius_media_urls(@template), variables: @template.variable_roots, translations_url: (translations_admin_template_path(@template) if @template.persisted?), options: editor_options, attributes: [(:from unless @template.from_by_app?), (:to if Nuntius.config.triggers), :subject].compact, slots: slots, frame: false %>

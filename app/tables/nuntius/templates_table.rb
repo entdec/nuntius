@@ -37,7 +37,8 @@ module Nuntius
 
       column(:global)
 
-      # Its key, for the delete action: the app sends one with a key, so it stays
+      # Its key, for the delete action: the app sends one with a key, so it stays. A column of its own in the event's
+      # place when the app sends them all by key (config.triggers false; see initialize)
       internal(:key)
 
       action :delete do
@@ -74,6 +75,22 @@ module Nuntius
       end
 
       link { |template| nuntius.edit_admin_template_path(template) }
+    end
+
+    # Without config.triggers every template is sent by the app, on demand: its event says nothing, its key what sends it
+    def initialize(config = {})
+      columns = self.class.definition[:columns]
+      unless Nuntius.config.triggers
+        columns = columns.each_with_object({}) do |(name, column), shown|
+          next if name == :key
+          if name == :event
+            shown[:key] = columns[:key].merge(internal: false)
+          else
+            shown[name] = column
+          end
+        end
+      end
+      super(config.to_h.merge(columns:))
     end
 
     private

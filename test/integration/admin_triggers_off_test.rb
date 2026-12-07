@@ -34,7 +34,7 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller~='nuntius--description']", count: 0
     assert_select "input[name='template[description]']"
     options = JSON.parse(css_select("[data-controller='tess-edit']").first["data-tess-edit-options-value"])
-    assert_equal({"template" => true, "recipients" => false}, options)
+    assert_equal({"template" => true, "triggers" => false, "recipients" => false}, options)
   end
 
   test "a template on the Edit tab has nothing of when or to whom either" do
@@ -66,6 +66,15 @@ class AdminTriggersOffTest < ActionDispatch::IntegrationTest
     patch "/nuntius/admin/templates/#{template.id}", params: {template: {design_json: document.to_json, design_mjml: @layout.mjml}}
 
     assert_equal "kept@example.com", template.reload.to
+  end
+
+  test "the templates table has a key column where the event's would be" do
+    names = Nuntius::TemplatesTable.new.columns.reject(&:internal?).map(&:name)
+
+    assert_includes names, :key
+    assert_not_includes names, :event
+    assert_equal names.index(:messages_count) - 1, names.index(:key), "where the event was"
+    assert Nuntius::TemplatesTable.new.columns.none? { |column| column.name == :event }
   end
 
   test "a campaign has its list and publish time, no conditions" do
