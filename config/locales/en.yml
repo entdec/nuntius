@@ -157,6 +157,11 @@ en:
     templates:
       custom: Custom trigger
     tables:
+      # The tables' actions' confirmations
+      confirm:
+        delete_layout: Are you sure you want to delete the layout?
+        delete_template: Are you sure you want to delete the template?
+        resend_message: Are you sure you want to resend the message?
       campaigns:
         views:
           open: Open

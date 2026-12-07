@@ -11,7 +11,7 @@ module Nuntius
       action :resend do
         link { |message| nuntius.resend_admin_message_path(message) }
         icon Nuntius.config.icons[:resend]
-        link_attributes data: {"turbo-confirm": "Are you sure you want to resend the message?", "turbo-method": :post}
+        link_attributes -> { {data: {"turbo-confirm": I18n.t("nuntius.tables.confirm.resend_message"), "turbo-method": :post}} }
         show ->(message) { true }
       end
       column(:open_count)

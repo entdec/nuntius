@@ -45,7 +45,7 @@ module Nuntius
         show ->(template) { template.key.blank? }
         link { |template| nuntius.admin_template_path(template) }
         icon Nuntius.config.icons[:delete]
-        link_attributes data: {"turbo-confirm": "Are you sure you want to delete the template?", "turbo-method": :delete}
+        link_attributes -> { {data: {"turbo-confirm": I18n.t("nuntius.tables.confirm.delete_template"), "turbo-method": :delete}} }
       end
 
       order description: :asc

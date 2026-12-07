@@ -10,7 +10,7 @@ module Nuntius
       action :delete do
         link { |layout| nuntius.admin_layout_url(layout) }
         icon Nuntius.config.icons[:delete]
-        link_attributes data: {"turbo-confirm": "Are you sure you want to delete the layout?", "turbo-method": :delete}
+        link_attributes -> { {data: {"turbo-confirm": I18n.t("nuntius.tables.confirm.delete_layout"), "turbo-method": :delete}} }
       end
 
       order name: :asc

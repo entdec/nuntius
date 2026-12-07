@@ -168,6 +168,11 @@ nl:
     templates:
       custom: Eigen trigger
     tables:
+      # The tables' actions' confirmations
+      confirm:
+        delete_layout: Weet je zeker dat je deze huisstijl wilt verwijderen?
+        delete_template: Weet je zeker dat je dit sjabloon wilt verwijderen?
+        resend_message: Weet je zeker dat je dit bericht opnieuw wilt versturen?
       campaigns:
         views:
           open: Open
