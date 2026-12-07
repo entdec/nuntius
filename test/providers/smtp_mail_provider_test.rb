@@ -31,6 +31,18 @@ module Nuntius
       Nuntius.config.instance_variable_set(:@lettermint_webhook_settings, original)
     end
 
+    test "the message's own page in place of {{message_url}} in its text, as in its HTML" do
+      message = build_message(text: "View it in your browser: {{message_url}}", html: "<a href=\"{{message_url}}\">View</a>")
+      message.id = SecureRandom.uuid
+
+      Nuntius::SmtpMailProvider.new(message).deliver
+
+      mail = Mail::TestMailer.deliveries.last
+      assert_not_includes mail.text_part.body.decoded, "{{message_url}}"
+      assert_includes mail.text_part.body.decoded, "/messages/#{message.id}"
+      assert_not_includes mail.html_part.body.decoded, "{{message_url}}"
+    end
+
     test "sends no Lettermint metadata without Lettermint's webhook" do
       Nuntius::SmtpMailProvider.new(build_message).deliver
 

@@ -38,6 +38,8 @@ module Nuntius
 
       mail.to = recipient
       mail.subject = message.subject
+      # The message's own page ("view in browser") in its text too, not the placeholder
+      message.text = message.text.gsub("{{message_url}}") { message_url(message) } if message.text&.include?("{{message_url}}")
       mail.part content_type: "multipart/alternative" do |p|
         p.text_part = Mail::Part.new(
           body: message.text,
