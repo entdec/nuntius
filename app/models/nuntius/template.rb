@@ -80,7 +80,7 @@ module Nuntius
     # it's sent instead (for_key)
     def customize_for(account, layout: nil)
       copy = Template.new(attributes.slice(*%w[klass event transport description from to subject preview_text html text mjml json payload metadata
-        link_tracking open_tracking key]))
+        link_tracking open_tracking key]).compact)
       copy.assign_attributes(account:, global: false, enabled: true, auto_description: false, layout: email? ? layout : nil)
       copy.save!
       copy

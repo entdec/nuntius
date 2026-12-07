@@ -53,7 +53,8 @@ module Nuntius
 
     test "an account's own of a global template sent by key: offered until it has one, sent instead, and may go again" do
       Nuntius.config.global_only_keys = %w[sign_in]
-      global = keyed(@root, global: true, subject: "Welkom")
+      global = keyed(@root, global: true, subject: "Welkom", text: "Welkom")
+      global.update_column(:html, nil)
       keyed(@root, "sign_in", global: true)
 
       assert_equal [global], Template.customizable_for(@own).to_a
