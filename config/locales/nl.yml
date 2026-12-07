@@ -61,6 +61,7 @@ nl:
         to: Aan
         transport: Versturen via
         messages_count: Aantal berichten
+        key: Sleutel
       nuntius/message:
         to: Aan
         from: Van

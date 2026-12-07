@@ -59,6 +59,7 @@ en:
         subject: Subject
         to: To
         transport: Send via
+        key: Key
     models:
       campaign: Campaign
       layout: Layout

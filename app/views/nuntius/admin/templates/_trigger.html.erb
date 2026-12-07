@@ -5,14 +5,14 @@
     The description controller reads it, around it in edit. f is Rails' own builder (nuntius_plain_form): its fields are pills. %>
 <% unless Nuntius.config.triggers %>
   <%# Without config.triggers a template is sent when the app asks for it: only what it sends, and for which class %>
-  <div class="nuntius-sentence flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700" data-nuntius--description-target="sentence">
+  <div class="nuntius-sentence flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700 dark:text-gray-300" data-nuntius--description-target="sentence">
     <span data-description-skip><%= t(".send_via") %></span>
-    <span class="font-medium text-gray-900"><%= nuntius_transport_name(template.transport) %></span>
+    <span class="font-medium text-gray-900 dark:text-gray-100"><%= nuntius_transport_name(template.transport) %></span>
     <%= f.hidden_field :transport %>
     <span><%= t(".for") %></span>
     <% if template.key.present? %>
       <%# What the app sends by its key keeps its class %>
-      <span class="font-medium text-gray-900"><%= template.klass_options.find { |option| option.last == template.klass }&.first || template.klass %></span>
+      <span class="font-medium text-gray-900 dark:text-gray-100"><%= template.klass_options.find { |option| option.last == template.klass }&.first || template.klass %></span>
     <% else %>
       <%= entdec_pill_select f, :klass, template.klass_options, selected: template.klass, tone: :neutral %>
     <% end %>
@@ -22,10 +22,10 @@
   <% end %>
 <% else %>
 <div class="grid grid-cols-12 gap-4">
-  <div class="nuntius-sentence col-span-12 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700" data-nuntius--description-target="sentence">
+  <div class="nuntius-sentence col-span-12 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-700 dark:text-gray-300" data-nuntius--description-target="sentence">
     <span data-description-skip><%= t(".send_via") %></span>
     <%# What it sends is chosen when it's made (see new) %>
-    <span class="font-medium text-gray-900"><%= nuntius_transport_name(template.transport) %></span>
+    <span class="font-medium text-gray-900 dark:text-gray-100"><%= nuntius_transport_name(template.transport) %></span>
     <%= f.hidden_field :transport %>
     <span class="nuntius-sentence__based-on" data-description-skip><%= t(".based_on") %></span>
     <%# contents: the nested toggles' fields wrap as part of the sentence %>
