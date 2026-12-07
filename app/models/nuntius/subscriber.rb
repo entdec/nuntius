@@ -10,6 +10,8 @@ module Nuntius
     # An email address is on a list once, whatever its case (a unique index on LOWER(email))
     normalizes :email, with: ->(email) { email.strip.presence }
     validate :email_once_per_list
+    # An address, when one is given or changed (one stored before stays, so it can still unsubscribe)
+    validate :email_an_address, if: :will_save_change_to_email?
 
     scope :subscribed, -> { where(unsubscribed_at: nil) }
     # Who receives a campaign's test messages (see Campaign#send_test)
@@ -57,6 +59,10 @@ module Nuntius
     private
 
     # By the email it keeps itself (email is its nuntiable's when it has one)
+    def email_an_address
+      errors.add(:email, :invalid) if self[:email].present? && !URI::MailTo::EMAIL_REGEXP.match?(self[:email])
+    end
+
     def email_once_per_list
       return if self[:email].blank? || list_id.nil?
       return unless Subscriber.where(list_id:).with_email(self[:email]).where.not(id:).exists?

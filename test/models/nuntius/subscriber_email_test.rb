@@ -16,6 +16,20 @@ module Nuntius
       assert_raises(ActiveRecord::RecordNotUnique) { Subscriber.insert_all!([{list_id: list.id, email: "ROMEO@example.com"}]) }
     end
 
+    test "an address that isn't one is refused when it's given or changed; one stored before can still be unsubscribed" do
+      list = nuntius_lists(:valentines)
+      assert list.subscribers.new(email: "juliet@example.com").valid?
+      %w[example.com juliet_at_example.com juliet@ juliet@example,com].each do |email|
+        subscriber = list.subscribers.new(email:)
+        assert_not subscriber.valid?, email
+        assert subscriber.errors.added?(:email, :invalid), email
+      end
+
+      romeo = nuntius_subscribers(:romeo)
+      romeo.update_column(:email, "montague.example.com")
+      assert romeo.update(unsubscribed_at: Time.current)
+    end
+
     test "importing an address that's on the list updates it rather than adding it again" do
       list = nuntius_lists(:valentines)
       blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("first_name,email\nRomeo J.,ROMEO@example.com\nJuliet,juliet@example.com"), filename: "list.csv")
