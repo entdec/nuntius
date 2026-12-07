@@ -182,6 +182,9 @@ nl:
     admin:
       not_saved: "%{resource} kon niet worden opgeslagen: %{errors}"
       shared:
+        from:
+          description: "Het deel voor de @; leeg, het standaardadres."
+          fixed: "Het adres waarvan de e-mails van dit account komen, tot het een eigen domein heeft."
         page:
           back: Terug
           save: Opslaan
@@ -359,11 +362,6 @@ nl:
                 preview: Preview
                 tracking: Tracking
       templates:
-        index:
-          customizable:
-            title: Van het platform
-            description: "Deze e-mails verstuurt de app voor je. Wil je er een anders verwoorden, maak er dan een eigen versie van: die wordt dan verstuurd in plaats van deze. Verwijder je die weer, dan gaat deze weer."
-            customize: Eigen versie maken
         customize:
           no_layout: "Maak eerst een huisstijl, waarin je eigen versie komt."
         new:
@@ -422,6 +420,10 @@ nl:
                 translations: Vertalingen
                 messages: Berichten
         index:
+          customizable:
+            title: Van het platform
+            description: "Deze e-mails verstuurt de app voor je. Wil je er een anders verwoorden, maak er dan een eigen versie van: die wordt dan verstuurd in plaats van deze. Verwijder je die weer, dan gaat deze weer."
+            customize: Eigen versie maken
           card:
             nuntius_admin_templates:
               tab:

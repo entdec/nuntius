@@ -32,7 +32,9 @@ export const recipient = (before) => ({
   title: "Recipient",
   before,
   fields: [
-    { key: "data.from", label: "From", type: "text", liquid: "output", visible: sends, hint: "The provider's sender when empty." },
+    // When the app decides whom it's from (config.from_domain, config.fixed_from) the form's own field, a slot
+    { key: "data.from", label: "From", type: "text", liquid: "output", visible: (node, editor) => sends(node, editor) && !editor.options.fromSlot, hint: "The provider's sender when empty." },
+    { key: "from", label: "From", type: "slot", slot: "from", visible: (node, editor) => sends(node, editor) && Boolean(editor.options.fromSlot) },
     // Not when whom it goes to is the sender's (config.triggers false in the app)
     { key: "data.to", label: "To", type: "text", liquid: "output", visible: (node, editor) => template(node, editor) && editor.options.recipients !== false }
   ]

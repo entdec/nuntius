@@ -46,13 +46,14 @@
               <% end %>
             </div>
             <% if editor == :email %>
+              <%= render "nuntius/admin/shared/from", f: f, record: @campaign if @campaign.from_by_app? %>
               <div data-tess-edit-target="slot" data-tess-edit-slot="layout" hidden>
                 <%= f.collection_select :layout_id, @layouts, :id, :name, {include_blank: false, label: false, description: t("nuntius.admin.templates.edit.layout_moves")} %>
               </div>
             <% end %>
           <% end %>
           <% if editor == :email %>
-            <%= render "nuntius/admin/shared/email_editor", record: @campaign, name: "campaign", document: @campaign.editor_document, lock: Nuntius::Concerns::EmailDesigned::EDITOR_LOCK, **nuntius_media_urls(@campaign), variables: @campaign.variable_roots, translations_url: (translations_admin_campaign_path(@campaign) if @campaign.persisted?), options: {campaign: true}, attributes: %i[from subject list], slots: slots, frame: false %>
+            <%= render "nuntius/admin/shared/email_editor", record: @campaign, name: "campaign", document: @campaign.editor_document, lock: Nuntius::Concerns::EmailDesigned::EDITOR_LOCK, **nuntius_media_urls(@campaign), variables: @campaign.variable_roots, translations_url: (translations_admin_campaign_path(@campaign) if @campaign.persisted?), options: {campaign: true, fromSlot: (true if @campaign.from_by_app?)}.compact, attributes: [(:from unless @campaign.from_by_app?), :subject, :list].compact, slots: slots, frame: false %>
           <% else %>
             <%= render "nuntius/admin/shared/message_editor", record: @campaign, name: "campaign", options: {campaign: true}, translations_url: (translations_admin_campaign_path(@campaign) if @campaign.persisted?), slots: slots %>
           <% end %>

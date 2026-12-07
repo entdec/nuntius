@@ -53,6 +53,7 @@
                 <% end %>
               </div>
               <% if editor == :email %>
+                <%= render "nuntius/admin/shared/from", f: f, record: @template if @template.from_by_app? %>
                 <div data-tess-edit-target="slot" data-tess-edit-slot="layout" hidden>
                   <%= f.collection_select :layout_id, @layouts, :id, :name, {include_blank: false, label: false, description: t(".layout_moves")} %>
                 </div>
@@ -60,8 +61,9 @@
             <% end %>
             <%# Without config.triggers whom it goes to is the sender's: the editor has no To %>
             <% editor_options = Nuntius.config.triggers ? {template: true} : {template: true, recipients: false} %>
+            <% editor_options[:fromSlot] = true if @template.from_by_app? %>
             <% if editor == :email %>
-              <%= render "nuntius/admin/shared/email_editor", record: @template, name: "template", document: @template.editor_document, lock: Nuntius::Concerns::EmailDesigned::EDITOR_LOCK, **nuntius_media_urls(@template), variables: @template.variable_roots, translations_url: (translations_admin_template_path(@template) if @template.persisted?), options: editor_options, attributes: (Nuntius.config.triggers ? %i[from to subject] : %i[from subject]), slots: slots, frame: false %>
+              <%= render "nuntius/admin/shared/email_editor", record: @template, name: "template", document: @template.editor_document, lock: Nuntius::Concerns::EmailDesigned::EDITOR_LOCK, **nuntius_media_urls(@template), variables: @template.variable_roots, translations_url: (translations_admin_template_path(@template) if @template.persisted?), options: editor_options, attributes: [(:from unless @template.from_by_app?), (:to if Nuntius.config.triggers), :subject].compact, slots: slots, frame: false %>
             <% else %>
               <%= render "nuntius/admin/shared/message_editor", record: @template, name: "template", options: editor_options, translations_url: (translations_admin_template_path(@template) if @template.persisted?), slots: slots %>
             <% end %>

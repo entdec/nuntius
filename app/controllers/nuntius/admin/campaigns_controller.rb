@@ -117,7 +117,7 @@ module Nuntius
       def campaign_params
         return unless params[:campaign]
 
-        permitted = %i[name transport layout_id list_id from subject text html open_tracking link_tracking publish_at]
+        permitted = %i[name transport layout_id list_id from from_local subject text html open_tracking link_tracking publish_at]
         # What it sends is chosen when it's made (see new)
         permitted.delete(:transport) if @campaign&.persisted?
         # Without config.triggers a campaign has no conditions

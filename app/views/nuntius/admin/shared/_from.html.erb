@@ -1,0 +1,10 @@
+<%# A template's or campaign's From when the app decides it (Concerns::FromAddress): the part before the @ at its
+    account's domain, or its one fixed address, shown. A slot of the email editor's root (blocks/email.js). %>
+<div data-tess-edit-target="slot" data-tess-edit-slot="from" hidden>
+  <% if record.from_domain.present? %>
+    <%= f.text_field :from_local, label: false, suffix: "@#{record.from_domain}", description: t("nuntius.admin.shared.from.description") %>
+  <% else %>
+    <p class="text-sm"><%= record.fixed_from %></p>
+    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400"><%= t("nuntius.admin.shared.from.fixed") %></p>
+  <% end %>
+</div>

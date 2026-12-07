@@ -3,7 +3,11 @@
 module Nuntius
   class MailTransport < BaseTransport
     # We split per email address, to allow easy resends
+    # The From as the app holds it (config.mail_from), when it does
     def deliver(message)
+      from = Nuntius.config.mail_from(message)
+      message.from = from if from.present?
+
       premailer = Premailer.new(message.html, with_html_string: true)
       message.html = premailer.to_inline_css
       message.text = premailer.to_plain_text

@@ -171,6 +171,9 @@ en:
     admin:
       not_saved: "%{resource} could not be saved: %{errors}"
       shared:
+        from:
+          description: "The part before the @; empty, the default address."
+          fixed: "The address this account's emails come from, until it has a domain of its own."
         page:
           back: Back
           save: Save
@@ -346,11 +349,6 @@ en:
                 preview: Preview
                 tracking: Tracking
       templates:
-        index:
-          customizable:
-            title: From the platform
-            description: "The app sends these emails for you. To word one differently, make your own version of it: that one is sent instead. Delete it again and this one is sent again."
-            customize: Make your own version
         customize:
           no_layout: "Make a layout first, for your own version to go in."
         new:
@@ -409,6 +407,10 @@ en:
                 translations: Translations
                 messages: Messages
         index:
+          customizable:
+            title: From the platform
+            description: "The app sends these emails for you. To word one differently, make your own version of it: that one is sent instead. Delete it again and this one is sent again."
+            customize: Make your own version
           card:
             nuntius_admin_templates:
               tab:

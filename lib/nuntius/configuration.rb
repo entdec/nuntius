@@ -126,6 +126,16 @@ module Nuntius
     # would send more is held: disabled and reported (a template can set its own)
     option :timebased_limit, default: 500
     option :active_storage_service
+    # Whom an account's emails are from, when the app decides it rather than whoever edits them:
+    #
+    #   from_domain: ->(account) { "example.com" }, the domain its From is at; a template's or campaign's editor
+    #                then has only the part before the @ (Concerns::FromAddress#from_local)
+    #   fixed_from:  ->(account) { "hello+club@example.com" }, the one From it has, shown, not chosen
+    #   mail_from:   ->(message) { … }, the From an email is sent with, when it's another than the one it was made
+    #                with (nil keeps that one): the app holding every message, old templates' too, to its domain
+    option :from_domain, default: ->(account) {}, proc: true
+    option :fixed_from, default: ->(account) {}, proc: true
+    option :mail_from, default: ->(message) {}, proc: true
     option :host, default: ->(message) {}, proc: true
     # The path to a message's or subscriber's object in the admin tables, when
     # it isn't a route of its engine or the app, as [:admin, object] or object

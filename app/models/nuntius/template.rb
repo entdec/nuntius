@@ -6,6 +6,7 @@ module Nuntius
     include Nuntius::Concerns::Yamlify
     include Nuntius::Concerns::EmailDesigned
     include Nuntius::Concerns::Conditional
+    include Nuntius::Concerns::FromAddress
 
     belongs_to :old_layout, class_name: "Nuntius::OldLayout", optional: true
     belongs_to :layout, optional: true
@@ -350,10 +351,12 @@ module Nuntius
     private
 
     # From, To and the rest of DESIGN_ATTRIBUTES are edited in its editor's root;
-    # To not without config.triggers, where whom it goes to is the sender's
+    # To not without config.triggers, where whom it goes to is the sender's, and From not when the app decides it
+    # (FromAddress)
     def design_attributes
       recipient = Nuntius.config.triggers ? {"to" => :to} : {}
-      {"from" => :from}.merge(recipient).merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
+      sender = from_by_app? ? {} : {"from" => :from}
+      sender.merge(recipient).merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
     end
 
     def move_translations

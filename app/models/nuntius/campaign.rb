@@ -6,6 +6,7 @@ module Nuntius
     include Nuntius::Concerns::Yamlify
     include Nuntius::Concerns::EmailDesigned
     include Nuntius::Concerns::Conditional
+    include Nuntius::Concerns::FromAddress
 
     yamlify :metadata
 
@@ -90,9 +91,10 @@ module Nuntius
 
     private
 
-    # From and the rest of DESIGN_ATTRIBUTES are edited in its editor's root
+    # From and the rest of DESIGN_ATTRIBUTES are edited in its editor's root; From not when the app decides it
+    # (FromAddress)
     def design_attributes
-      {"from" => :from}.merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
+      (from_by_app? ? {} : {"from" => :from}).merge(DESIGN_ATTRIBUTES.fetch(transport.to_s, {}))
     end
 
     # The Manage subscription block renders this link
