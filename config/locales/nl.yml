@@ -355,6 +355,13 @@ nl:
                 preview: Preview
                 tracking: Tracking
       templates:
+        index:
+          customizable:
+            title: Van het platform
+            description: "Deze e-mails verstuurt de app voor je. Wil je er een anders verwoorden, maak er dan een eigen versie van: die wordt dan verstuurd in plaats van deze. Verwijder je die weer, dan gaat deze weer."
+            customize: Eigen versie maken
+        customize:
+          no_layout: "Maak eerst een huisstijl, waarin je eigen versie komt."
         new:
           title: Nieuw sjabloon
         edit:
@@ -368,7 +375,7 @@ nl:
           layout_hint: "De e-mail bewerk je in het tabblad Ontwerp, binnen deze huisstijl. Sla op nadat je er een hebt gekozen."
           layout_moves: "De eigen inhoud verhuist bij opslaan naar de gekozen huisstijl."
           global_hint: Gebruikt voor elk account, niet alleen dit
-          key: "Wordt door de app verstuurd als %{key}: aan te passen, niet te verwijderen."
+          key: "Wordt door de app verstuurd als %{key}: aan te passen. Een eigen versie van een e-mail van het platform kun je verwijderen; dan wordt die van het platform weer verstuurd."
           metadata_variables: "Het ontwerp van dit sjabloon leest nog metadata, die gaat verdwijnen:"
           old_layout_metadata_variables: "De oude huisstijl of tekst leest metadata, wat ontwerpen in de e-maileditor niet zouden moeten doen. Zet deze na het omzetten op een andere manier in het ontwerp:"
           old_layout: "Dit sjabloon gebruikt nog de oude huisstijl %{name}. Die blijft werken tot het sjabloon is omgezet."

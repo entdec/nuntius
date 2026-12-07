@@ -50,5 +50,22 @@ module Nuntius
       assert Template.exists?(template.id)
       assert Template.create!(description: "Plain", klass: "User", transport: "mail", event: "on_demand", html: "Hi").destroy
     end
+
+    test "an account's own of a global template sent by key: offered until it has one, sent instead, and may go again" do
+      Nuntius.config.global_only_keys = %w[sign_in]
+      global = keyed(@root, global: true, subject: "Welkom")
+      keyed(@root, "sign_in", global: true)
+
+      assert_equal [global], Template.customizable_for(@own).to_a
+      own = global.customize_for(@own)
+
+      assert_equal [@own, "welcome", "Welkom", false, true], [own.account, own.key, own.subject, own.global, own.enabled]
+      assert_equal own, Template.for_key(:welcome, @own)
+      assert_empty Template.customizable_for(@own)
+
+      assert own.destroy
+      assert_equal global, Template.for_key(:welcome, @own)
+      assert_not global.destroy, "the global one stays"
+    end
   end
 end

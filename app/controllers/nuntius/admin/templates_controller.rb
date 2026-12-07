@@ -14,6 +14,17 @@ module Nuntius
 
       def index
         @templates = Nuntius::Template.visible.order(:description)
+        @customizable = Nuntius::Template.customizable_for(Nuntius.config.current_account).order(:description) if Nuntius.config.current_account
+      end
+
+      # An account's own version of a global template sent by key (Template#customize_for), in its first layout, to
+      # edit: sent instead of the global one
+      def customize
+        template = Nuntius::Template.customizable_for(Nuntius.config.current_account).find(params[:id])
+        layout = @layouts.first
+        return redirect_to(admin_templates_path, alert: t(".no_layout"), status: :see_other) if template.email? && layout.nil?
+
+        redirect_to edit_admin_template_path(template.customize_for(Nuntius.config.current_account, layout:)), status: :see_other
       end
 
       # What to send, and for an email which layout to start from, as cards

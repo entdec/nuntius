@@ -34,9 +34,9 @@ module Nuntius
     validates :description, presence: true
     # What the app sends it by (Nuntius.deliver); set by the app, not in the admin
     validates :key, uniqueness: {scope: :account_id}, allow_nil: true
-    # The app sends it, so it stays
+    # The app sends it, so it stays; an account's own of a global one may go, the global one sent again
     before_destroy do
-      next if key.blank?
+      next if key.blank? || (!global && Template.where(key:, enabled: true).global.where.not(id:).exists?)
 
       errors.add(:base, :sent_by_key, key:)
       throw :abort
@@ -66,6 +66,23 @@ module Nuntius
       keyed = where(key: key.to_s, enabled: true)
       own = keyed.owned_by(account).first if account && Nuntius.config.global_only_keys.map(&:to_s).exclude?(key.to_s)
       own || keyed.global.first
+    end
+
+    # The global templates sent by key an account may have its own of (for_key then sends that one): not one of
+    # config.global_only_keys, nor one it has already
+    def self.customizable_for(account)
+      own_keys = owned_by(account).where.not(key: nil).select(:key)
+      global.where.not(key: [nil, *Nuntius.config.global_only_keys.map(&:to_s)]).where.not(key: own_keys).where.not(account_id: account.id)
+    end
+
+    # An account's own copy of a global template sent by key, in a layout of its own: what it says, with the key, so
+    # it's sent instead (for_key)
+    def customize_for(account, layout: nil)
+      copy = Template.new(attributes.slice(*%w[klass event transport description from to subject preview_text html text mjml json payload metadata
+        link_tracking open_tracking key]))
+      copy.assign_attributes(account:, global: false, enabled: true, auto_description: false, layout: email? ? layout : nil)
+      copy.save!
+      copy
     end
 
     yamlify :metadata

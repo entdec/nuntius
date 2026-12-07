@@ -44,9 +44,12 @@
               <div data-tess-edit-target="slot" data-tess-edit-slot="trigger" <%= tag.attributes("data-open": (true if @template.new_record?)) %> hidden>
                 <%= render "trigger", f: plain, template: template %>
                 <%= render "key", template: @template %>
-                <div class="mt-4"><%= f.check_box :enabled, switch: true %></div>
-                <% if Nuntius.config.can_create_global %>
-                  <div class="mt-4"><%= f.check_box :global, description: t(".global_hint") %></div>
+                <%# What the app sends by its key is always on, and stays global or the account's own %>
+                <% if @template.key.blank? %>
+                  <div class="mt-4"><%= f.check_box :enabled, switch: true %></div>
+                  <% if Nuntius.config.can_create_global %>
+                    <div class="mt-4"><%= f.check_box :global, description: t(".global_hint") %></div>
+                  <% end %>
                 <% end %>
               </div>
               <% if editor == :email %>
@@ -75,7 +78,9 @@
             <%= render "key", template: @template %>
 
             <div class="mt-4 grid grid-cols-12 gap-4">
-              <div class="col-span-2 sm:col-span-1"><%= f.check_box :enabled, switch: true %></div>
+              <% if @template.key.blank? %>
+                <div class="col-span-2 sm:col-span-1"><%= f.check_box :enabled, switch: true %></div>
+              <% end %>
               <div class="<%= Nuntius.config.can_create_global ? "col-span-10 sm:col-span-9" : "col-span-10 sm:col-span-11" %> relative">
                 <% if Nuntius.config.triggers %>
                   <label class="nuntius-description-auto">
@@ -85,7 +90,7 @@
                 <% end %>
                 <%= f.text_field :description, data: {"nuntius--description-target" => "field"} %>
               </div>
-              <% if Nuntius.config.can_create_global %>
+              <% if Nuntius.config.can_create_global && @template.key.blank? %>
                 <div class="col-span-12 sm:col-span-2"><%= f.check_box :global, description: t(".global_hint") %></div>
               <% end %>
 

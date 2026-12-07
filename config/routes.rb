@@ -102,6 +102,8 @@ Nuntius::Engine.routes.draw do
         patch "translations", to: "translations#update", defaults: {owner: "template"}
         # The conversion button submits the template form, a PATCH
         match "convert", action: "convert", via: [:post, :patch]
+        # An account's own version of a global template sent by key
+        post "customize"
       end
     end
   end

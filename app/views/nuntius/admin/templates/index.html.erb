@@ -1,4 +1,19 @@
 <%# The templates, as a table. The page's frame (shared/_index) is the host app's to draw its own way %>
 <%= render layout: "nuntius/admin/shared/index", locals: {name: :nuntius_admin_templates, title: t(".card.nuntius_admin_templates.title"), icon: nuntius_icon(:templates), actions: nuntius_templates_actions} do %>
   <%= table :"nuntius/templates" %>
+  <%# The global templates the app sends by key that this account may word its own way: its own is sent instead %>
+  <% if @customizable.present? %>
+    <section class="nuntius-customizable mt-6 grid gap-3">
+      <h3 class="text-base font-semibold"><%= t(".customizable.title") %></h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400"><%= t(".customizable.description") %></p>
+      <ul class="grid gap-2">
+        <% @customizable.each do |template| %>
+          <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+            <span><span class="font-medium"><%= template.description %></span> <span class="text-gray-600 dark:text-gray-400"><%= template.key %></span></span>
+            <%= button_to t(".customizable.customize"), nuntius.customize_admin_template_path(template), method: :post, class: "nuntius-customize font-semibold" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 <% end %>
