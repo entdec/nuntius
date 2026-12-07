@@ -9,6 +9,10 @@ en:
         invalid_yaml: "is not valid YAML: %{problem}"
         other_account: belongs to another account
       models:
+        nuntius/subscriber:
+          attributes:
+            email:
+              taken: is on this list already
         nuntius/locale:
           attributes:
             data:

@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require Nuntius::Engine.root.join("db/migrate/20261207080000_unique_nuntius_subscriber_emails")
+
+module Nuntius
+  # An email address is on a list once, whatever its case
+  class SubscriberEmailTest < ActiveSupport::TestCase
+    test "the same address on a list again is refused, on another list it isn't" do
+      list = nuntius_lists(:valentines)
+
+      again = list.subscribers.new(email: " Romeo@Example.com ")
+      assert_not again.valid?
+      assert again.errors.added?(:email, :taken)
+      assert nuntius_lists(:helpers).subscribers.create!(email: "romeo@example.com")
+      assert_raises(ActiveRecord::RecordNotUnique) { Subscriber.insert_all!([{list_id: list.id, email: "ROMEO@example.com"}]) }
+    end
+
+    test "importing an address that's on the list updates it rather than adding it again" do
+      list = nuntius_lists(:valentines)
+      blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("first_name,email\nRomeo J.,ROMEO@example.com\nJuliet,juliet@example.com"), filename: "list.csv")
+
+      assert_difference -> { list.subscribers.count }, 1 do
+        ImportSubscribersJob.perform_now(list, blob, nil)
+      end
+      assert_equal "Romeo J.", nuntius_subscribers(:romeo).reload.first_name
+    end
+
+    test "the migration makes one of an address on a list more than once: the first, unsubscribed if one was, with their messages" do
+      list = nuntius_lists(:valentines)
+      romeo = nuntius_subscribers(:romeo)
+      connection = Subscriber.connection
+      connection.remove_index :nuntius_subscribers, name: "index_nuntius_subscribers_on_list_id_and_email"
+      later = Subscriber.insert_all!([{list_id: list.id, email: "ROMEO@example.com ", unsubscribed_at: 1.day.ago, test_recipient: true, created_at: 1.minute.from_now, updated_at: Time.current}]).first["id"]
+      message = Message.create!(transport: "mail", to: "romeo@example.com", subscriber_id: later)
+
+      UniqueNuntiusSubscriberEmails.new.up
+
+      assert_equal [romeo.id], list.subscribers.with_email("romeo@example.com").pluck(:id)
+      assert romeo.reload.unsubscribed_at
+      assert romeo.test_recipient
+      assert_equal romeo.id, message.reload.subscriber_id
+      assert_equal list.subscribers.count, list.reload.subscribers_count
+    end
+  end
+end

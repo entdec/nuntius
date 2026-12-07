@@ -7,6 +7,10 @@ module Nuntius
     belongs_to :list, counter_cache: :subscribers_count
     belongs_to :nuntiable, polymorphic: true, optional: true
 
+    # An email address is on a list once, whatever its case (a unique index on LOWER(email))
+    normalizes :email, with: ->(email) { email.strip.presence }
+    validate :email_once_per_list
+
     scope :subscribed, -> { where(unsubscribed_at: nil) }
     # Who receives a campaign's test messages (see Campaign#send_test)
     scope :test_recipients, -> { subscribed.where(test_recipient: true) }
@@ -41,8 +45,23 @@ module Nuntius
       Nuntius::Engine.routes.url_helpers.subscriber_url(self, host: Nuntius.config.host(message), protocol: "https")
     end
 
+    # The list's subscriber with this email address, whatever its case
+    def self.with_email(email)
+      email.to_s.strip.empty? ? none : where("LOWER(nuntius_subscribers.email) = ?", email.to_s.strip.downcase)
+    end
+
     def unsubscribe_link(campaign, message)
       Nuntius::Engine.routes.url_helpers.unsubscribe_subscriber_url(self, host: Nuntius.config.host(message), protocol: "https")
+    end
+
+    private
+
+    # By the email it keeps itself (email is its nuntiable's when it has one)
+    def email_once_per_list
+      return if self[:email].blank? || list_id.nil?
+      return unless Subscriber.where(list_id:).with_email(self[:email]).where.not(id:).exists?
+
+      errors.add(:email, :taken)
     end
   end
 end

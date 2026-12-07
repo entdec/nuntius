@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -269,6 +269,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
     t.datetime "unsubscribed_at", precision: nil
     t.datetime "updated_at", null: false
     t.boolean "test_recipient", default: false, null: false
+    t.index "list_id, lower((email)::text)", name: "index_nuntius_subscribers_on_list_id_and_email", unique: true, where: "((email IS NOT NULL) AND ((email)::text <> ''::text))"
     t.index ["list_id"], name: "index_nuntius_subscribers_on_list_id"
     t.index ["nuntiable_type", "nuntiable_id"], name: "index_nuntius_subscribers_on_nuntiable_type_and_nuntiable_id"
   end

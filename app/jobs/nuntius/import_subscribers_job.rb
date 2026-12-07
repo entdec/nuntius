@@ -25,13 +25,10 @@ module Nuntius
         extra = row_hash.except(*KNOWN_COLUMNS).reject { |_, v| v.nil? }
         attrs[:metadata] = extra unless extra.empty?
 
-        subscriber = if attrs[:id].present?
-          s = list.subscribers.find_by(id: attrs[:id])
-          s.assign_attributes(attrs)
-          s
-        else
-          list.subscribers.new(attrs)
-        end
+        # By its id, else its email address: on the list already, it's updated rather than added again
+        subscriber = (list.subscribers.find_by(id: attrs[:id]) if attrs[:id].present?) ||
+          list.subscribers.with_email(attrs[:email]).first || list.subscribers.new
+        subscriber.assign_attributes(attrs.except(:id))
         if subscriber.save
           imported += 1
         else
