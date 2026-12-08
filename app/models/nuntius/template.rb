@@ -125,6 +125,8 @@ module Nuntius
         message.from = render(:from, message_assigns, locale, options, source: from.presence || self.from).split(",").reject(&:empty?).join(",")
         message.subject = render(:subject_to_send, message_assigns, locale, options)
         message.html = render(:html, message_assigns, locale, options.merge(layout: old_layout&.data))
+        # Without preview text of its own, an inbox shows the start of its content, not its layout's first line
+        message.html = Preheader.add(message.html, (render(:html, message_assigns, locale, options) if old_layout)) if transport == "mail"
         message.text = render(:text, message_assigns, locale, options)
         message.payload = render(:payload, message_assigns, locale, options)
 
