@@ -2,6 +2,7 @@
 
 require "test_helper"
 require Nuntius::Engine.root.join("db/migrate/20261207080000_unique_nuntius_subscriber_emails")
+require Nuntius::Engine.root.join("db/migrate/20261213100000_lowercase_nuntius_subscriber_emails")
 
 module Nuntius
   # An email address is on a list once, whatever its case
@@ -14,6 +15,22 @@ module Nuntius
       assert again.errors.added?(:email, :taken)
       assert nuntius_lists(:helpers).subscribers.create!(email: "romeo@example.com")
       assert_raises(ActiveRecord::RecordNotUnique) { Subscriber.insert_all!([{list_id: list.id, email: "ROMEO@example.com"}]) }
+    end
+
+    test "an email is stored in lowercase, and found whatever its case" do
+      subscriber = nuntius_lists(:helpers).subscribers.create!(email: "  Romeo@Example.COM ")
+
+      assert_equal "romeo@example.com", subscriber.reload[:email]
+      assert_equal [subscriber.id], nuntius_lists(:helpers).subscribers.with_email("ROMEO@example.com").pluck(:id)
+    end
+
+    test "the migration lowercases stored emails" do
+      romeo = nuntius_subscribers(:romeo)
+      romeo.update_column(:email, "Juliet@Example.com")
+
+      ActiveRecord::Migration.suppress_messages { LowercaseNuntiusSubscriberEmails.new.up }
+
+      assert_equal "juliet@example.com", romeo.reload[:email]
     end
 
     test "an address that isn't one is refused when it's given or changed; one stored before can still be unsubscribed" do

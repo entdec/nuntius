@@ -7,8 +7,8 @@ module Nuntius
     belongs_to :list, counter_cache: :subscribers_count
     belongs_to :nuntiable, polymorphic: true, optional: true
 
-    # An email address is on a list once, whatever its case (a unique index on LOWER(email))
-    normalizes :email, with: ->(email) { email.strip.presence }
+    # An email address is stored in lowercase, and is on a list once (a unique index on LOWER(email))
+    normalizes :email, with: ->(email) { email.strip.downcase.presence }
     validate :email_once_per_list
     # An address, when one is given or changed (one stored before stays, so it can still unsubscribe)
     validate :email_an_address, if: :will_save_change_to_email?
