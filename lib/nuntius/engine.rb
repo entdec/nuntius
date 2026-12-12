@@ -10,6 +10,7 @@ require "liquidum"
 require "premailer"
 require "state_machines-activerecord"
 require "facio"
+require "discard"
 
 # Load tailwindcss-rails (when available) before our engine, so lib/tasks/nuntius_tasks.rake can enhance tailwindcss:build
 begin

@@ -76,8 +76,11 @@ class AdminTemplateFormTest < ActionDispatch::IntegrationTest
   test "the enabled templates, of all transports or one, as the table's views" do
     views = Nuntius::TemplatesTable.new.all_views
 
-    assert_equal ["All", "Email", "SMS", "Push notification", "Voice"], views.map(&:name)
+    assert_equal ["All", "Email", "SMS", "Push notification", "Voice", "Discarded"], views.map(&:name)
+    discarded, views = views.partition { |view| view.name == "Discarded" }
     views.each { |view| assert_equal true, view.config.dig(:filters, :enabled, :value) }
+    views.each { |view| assert_equal "is_empty", view.config.dig(:filters, :discarded_at, :operator).to_s }
+    assert_equal "isnt_empty", discarded.first.config.dig(:filters, :discarded_at, :operator).to_s
     assert_equal "sms", views.find { |view| view.name == "SMS" }.config.dig(:filters, :transport, :value)
   end
 

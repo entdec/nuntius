@@ -31,7 +31,7 @@
           <%= t(".card.nuntius_admin_templates.title") %>
         <% end %>
       <% end %>
-      <%= nuntius_page :nuntius_admin_templates, title: title, icon: nuntius_icon(:template), form: f, back: (@back_path if @template.new_record?) do |page| %>
+      <%= nuntius_page :nuntius_admin_templates, title: title, icon: nuntius_icon(:template), form: f, actions: nuntius_copy_actions(@template), back: (@back_path if @template.new_record?) do |page| %>
         <% if designed %>
           <%# The editor fills the tab %>
           <% page.tab :design, padding: false do %>

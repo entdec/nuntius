@@ -386,7 +386,7 @@ module Nuntius
     def select_templates
       return @templates if @templates
 
-      @templates = Template.unscoped.where(klass: class_names_for(@object), event: event_name_for(@object, @event)).where(enabled: true)
+      @templates = Template.unscoped.where(klass: class_names_for(@object), event: event_name_for(@object, @event)).where(enabled: true).kept
       # Without templates there's no account needed
       return @templates unless @templates.exists?
 

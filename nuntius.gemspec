@@ -25,6 +25,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency "apnotic", "~> 1.7"
   s.add_runtime_dependency "aws-sdk-sns", "~> 1"
   s.add_runtime_dependency "csv"
+  s.add_runtime_dependency "discard", "~> 1.4"
   s.add_runtime_dependency "entdec-view_components", ">= 0.1"
   s.add_runtime_dependency "facio", "~> 0.1.17"
   s.add_runtime_dependency "fcm", "~> 1.0"

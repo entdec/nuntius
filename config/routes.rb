@@ -44,6 +44,9 @@ Nuntius::Engine.routes.draw do
         post "schedule", action: "schedule"
         post "deschedule", action: "deschedule"
         post "cancel", action: "cancel"
+        post "duplicate"
+        post "discard"
+        post "undiscard"
         # The test button submits the campaign form, a PATCH
         match "send_test", action: "send_test", via: [:post, :patch]
         get "media", to: "media#index", defaults: {owner: "campaign"}
@@ -71,10 +74,18 @@ Nuntius::Engine.routes.draw do
       end
     end
     resources :lists do
+      member do
+        post "discard"
+        post "undiscard"
+      end
       resources :subscribers, controller: "lists/subscribers" do
         collection do
           get :import
           post :import
+        end
+        member do
+          post :unsubscribe
+          post :resubscribe
         end
       end
     end
@@ -104,6 +115,9 @@ Nuntius::Engine.routes.draw do
         match "convert", action: "convert", via: [:post, :patch]
         # An account's own version of a global template sent by key
         post "customize"
+        post "duplicate"
+        post "discard"
+        post "undiscard"
       end
     end
   end

@@ -127,12 +127,37 @@ module Nuntius
       [nuntius_action(:new, :lists, nuntius.new_admin_list_path)]
     end
 
-    # A saved list's: adding its subscribers
+    # A saved list's: adding its subscribers, or restoring it when it's discarded
     def nuntius_list_actions(list)
       return [] unless list.persisted?
+      return [nuntius_undiscard_action(nuntius.undiscard_admin_list_path(list))] if list.discarded?
 
       [nuntius_action(:new_subscriber, :lists, nuntius.new_admin_list_subscriber_path(list), icon: nuntius_icon(:subscriber)),
         (nuntius_action(:import_subscribers, :lists, nuntius.import_admin_list_subscribers_path(list), icon: nuntius_icon(:subscribers_import)) if Nuntius.config.subscribers_import)].compact
+    end
+
+    # A saved campaign's or template's: duplicating it, and restoring it when it's discarded
+    def nuntius_copy_actions(record)
+      return [] unless record.persisted?
+
+      paths = record.is_a?(Nuntius::Campaign) ? [nuntius.duplicate_admin_campaign_path(record), nuntius.undiscard_admin_campaign_path(record)] : [nuntius.duplicate_admin_template_path(record), nuntius.undiscard_admin_template_path(record)]
+      [PageAction.new(id: :duplicate, label: t("nuntius.actions.duplicate"), link: paths.first, method: :post),
+        (nuntius_undiscard_action(paths.last) if record.discarded?)].compact
+    end
+
+    # Takes a list's subscriber off it, or back on
+    def nuntius_subscriber_actions(subscriber)
+      return [] unless subscriber.persisted?
+
+      if subscriber.unsubscribed_at
+        [PageAction.new(id: :resubscribe, label: t("nuntius.actions.resubscribe"), link: nuntius.resubscribe_admin_list_subscriber_path(subscriber.list, subscriber), method: :post)]
+      else
+        [PageAction.new(id: :unsubscribe, label: t("nuntius.actions.unsubscribe"), link: nuntius.unsubscribe_admin_list_subscriber_path(subscriber.list, subscriber), method: :post, confirm: t("nuntius.tables.confirm.unsubscribe_subscriber"))]
+      end
+    end
+
+    def nuntius_undiscard_action(link)
+      PageAction.new(id: :undiscard, label: t("nuntius.actions.undiscard"), link: link, method: :post)
     end
 
     # An action labelled menu.nuntius.<page>.<id>, New's with its icon

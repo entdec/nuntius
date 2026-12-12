@@ -76,6 +76,39 @@ module Nuntius
     end
     private_class_method :move_in
 
+    # Copies an account's translations in one scope to another, in every locale and language: for a duplicated
+    # template. Ones already in the new scope stay as they are.
+    def self.copy(account_id, from, to)
+      from = from.to_s.split(".")
+      to = to.to_s.split(".")
+      return if from.empty? || to.empty? || from == to || to.first(from.size) == from
+
+      Nuntius::Locale.owned_by(account_id).in_order.each do |record|
+        data = (record.data || {}).deep_dup
+        copied = data.values.select { |translations| translations.is_a?(Hash) }.map { |translations| copy_in(translations, from, to) }
+        next unless copied.any?
+
+        record.data = data
+        record.save!(validate: false)
+      end
+    end
+
+    def self.copy_in(translations, from, to)
+      source = from.inject(translations) { |level, segment| level.is_a?(Hash) ? level[segment] : nil }
+      return false unless source.is_a?(Hash)
+
+      *target_parents, target_last = to
+      target = target_parents.inject(translations) do |level, segment|
+        return false unless level[segment].nil? || level[segment].is_a?(Hash)
+        level[segment] ||= {}
+      end
+      return false unless target[target_last].nil? || target[target_last].is_a?(Hash)
+
+      target[target_last] = source.deep_dup.deep_merge(target[target_last] || {})
+      true
+    end
+    private_class_method :copy_in
+
     def initialize(owner)
       @owner = owner
     end

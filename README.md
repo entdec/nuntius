@@ -915,6 +915,8 @@ Mail campaigns are designed in the email editor, in a layout, like templates (se
 
 A campaign starts as a draft. Scheduling it (the Schedule action in the admin, or `campaign.schedule!`) hands it to `Nuntius::CampaignPublishJob`, which publishes it at its publish time, or when it has none, within a minute (scheduling runs the job a minute later). Add `Nuntius::CampaignPublishJob` to your cron, every minute or so, to publish campaigns at their publish time. Descheduling a campaign (`campaign.deschedule!`) puts it back in draft, so it can be changed.
 
+A campaign or template is duplicated with `duplicate` (Duplicate in the admin): a campaign as a new draft, a template not enabled, so its event doesn't send both, and without a key. Lists, campaigns and templates are discarded instead of deleted (the discard gem's `discard`, `undiscard`, `kept`; Discard in the admin's tables, restored from their Discarded view): a discarded template isn't sent, a discarded list can't be chosen for a campaign (its subscribers can still unsubscribe), and a campaign isn't discarded while it's scheduled or sending.
+
 ## Development
 
 Nuntius comes with a devcontainer and a dummy app (in test/dummy) using Satis and Mensa, like a host app would.

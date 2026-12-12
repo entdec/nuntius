@@ -33,6 +33,17 @@ module Nuntius
         respond_with_saved @list
       end
 
+      # Out of the table's views but Discarded, and not chosen for a campaign; its subscribers can still unsubscribe
+      def discard
+        @list.discard
+        redirect_to admin_lists_path, status: :see_other
+      end
+
+      def undiscard
+        @list.undiscard
+        redirect_to edit_admin_list_path(@list), status: :see_other
+      end
+
       private
 
       def set_objects

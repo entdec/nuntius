@@ -51,6 +51,19 @@ module Nuntius
           respond_with_saved @subscriber, edit_admin_list_subscriber_path(@list, @subscriber)
         end
 
+        # Takes them off the list, as their own Unsubscribe does: they stay, and aren't sent its campaigns
+        def unsubscribe
+          @subscriber = @list.subscribers.find(params[:id])
+          @subscriber.touch(:unsubscribed_at) unless @subscriber.unsubscribed_at
+          redirect_to edit_admin_list_subscriber_path(@list, @subscriber), notice: t(".unsubscribed", name: @subscriber.name), status: :see_other
+        end
+
+        def resubscribe
+          @subscriber = @list.subscribers.find(params[:id])
+          @subscriber.update_columns(unsubscribed_at: nil, updated_at: Time.current)
+          redirect_to edit_admin_list_subscriber_path(@list, @subscriber), notice: t(".resubscribed", name: @subscriber.name), status: :see_other
+        end
+
         private
 
         def subscriber_params

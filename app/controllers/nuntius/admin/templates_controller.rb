@@ -93,6 +93,24 @@ module Nuntius
         render json: Nuntius::TemplatePreview.new(template).to_h
       end
 
+      # A copy to change into another template, not enabled yet
+      def duplicate
+        template = Nuntius::Template.visible.find(params[:id])
+        redirect_to edit_admin_template_path(template.duplicate), notice: t(".duplicated"), status: :see_other
+      end
+
+      # Out of the table's views but Discarded, and not sent; not one the app sends by key
+      def discard
+        Nuntius::Template.visible.find(params[:id]).discard
+        redirect_to admin_templates_path, status: :see_other
+      end
+
+      def undiscard
+        template = Nuntius::Template.visible.find(params[:id])
+        template.undiscard
+        redirect_to edit_admin_template_path(template), status: :see_other
+      end
+
       def destroy
         @template = Nuntius::Template.visible.find(params[:id])
         @template.destroy

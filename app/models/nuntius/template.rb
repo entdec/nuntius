@@ -7,6 +7,9 @@ module Nuntius
     include Nuntius::Concerns::EmailDesigned
     include Nuntius::Concerns::Conditional
     include Nuntius::Concerns::FromAddress
+    include Discard::Model
+
+    before_discard { throw :abort unless discardable? }
 
     belongs_to :old_layout, class_name: "Nuntius::OldLayout", optional: true
     belongs_to :layout, optional: true
@@ -64,7 +67,7 @@ module Nuntius
     # one, else the global one; for a key in config.global_only_keys only
     # the global one
     def self.for_key(key, account)
-      keyed = where(key: key.to_s, enabled: true)
+      keyed = where(key: key.to_s, enabled: true).kept
       own = keyed.owned_by(account).first if account && Nuntius.config.global_only_keys.map(&:to_s).exclude?(key.to_s)
       own || keyed.global.first
     end
@@ -84,6 +87,25 @@ module Nuntius
       copy.assign_attributes(account:, global: false, enabled: true, auto_description: false, layout: email? ? layout : nil)
       copy.save!
       copy
+    end
+
+    # What it is, under another description, to change into another template: not enabled, so the event it's sent on
+    # doesn't send both, and without a key, which only one has. Its images and translations come along.
+    def duplicate
+      copy = Template.new(attributes.except(*%w[id key enabled discarded_at auto_description description converted_from created_at updated_at]))
+      copy.assign_attributes(description: I18n.t("nuntius.duplicate.name", name: description), enabled: false, auto_description: false)
+      # A global one's copy is the account's own
+      copy.account = Nuntius.config.current_account || account
+      copy.global = false if copy.account_id != account_id
+      copy.save!(validate: false)
+      copy.images.attach(images.map(&:blob)) if images.attached?
+      Translations.copy(account_id, translation_scope, copy.translation_scope)
+      copy
+    end
+
+    # The app sends one with a key, so it stays in sight
+    def discardable?
+      kept? && key.blank?
     end
 
     yamlify :metadata

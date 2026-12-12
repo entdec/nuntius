@@ -23,6 +23,17 @@ module Nuntius
         attribute "coalesce((select name from nuntius_layouts where nuntius_layouts.id = nuntius_campaigns.layout_id), (select name from nuntius_old_layouts where nuntius_old_layouts.id = nuntius_campaigns.old_layout_id))"
       end
 
+      # Discarded ones only in their own view, where they're restored
+      column(:discarded_at) do
+        internal true
+        filter
+      end
+      partial :kept do
+        filter :discarded_at do
+          operator :is_empty
+        end
+      end
+
       action :schedule do
         show ->(campaign) { campaign.transport != "sms" && campaign.can_schedule? }
         link { |campaign| nuntius.schedule_admin_campaign_path(campaign) }
@@ -44,10 +55,32 @@ module Nuntius
         link_attributes data: {"turbo-confirm": t(".campaign_cancel_confirm"), "turbo-method": :post}
       end
 
+      action :duplicate do
+        link { |campaign| nuntius.duplicate_admin_campaign_path(campaign) }
+        icon Nuntius.config.icons[:duplicate]
+        link_attributes data: {"turbo-method": :post}
+      end
+
+      action :discard do
+        show ->(campaign) { campaign.discardable? }
+        link { |campaign| nuntius.discard_admin_campaign_path(campaign) }
+        icon Nuntius.config.icons[:discard]
+        link_attributes -> { {data: {"turbo-confirm": I18n.t("nuntius.tables.confirm.discard_campaign"), "turbo-method": :post}} }
+      end
+
+      action :undiscard do
+        show ->(campaign) { campaign.discarded? }
+        link { |campaign| nuntius.undiscard_admin_campaign_path(campaign) }
+        icon Nuntius.config.icons[:undiscard]
+        link_attributes data: {"turbo-method": :post}
+      end
+
       order name: :asc
 
       view :default do
         name -> { I18n.t("nuntius.tables.campaigns.views.open") }
+        include :kept
+
         filter :state do
           operator :is
           value %w[draft scheduled]
@@ -55,6 +88,8 @@ module Nuntius
       end
       view :sent do
         name -> { I18n.t("nuntius.tables.campaigns.views.sent") }
+        include :kept
+
         filter :state do
           operator :is
           value %w[sending sent]
@@ -62,9 +97,18 @@ module Nuntius
       end
       view :cancelled do
         name -> { I18n.t("nuntius.tables.campaigns.views.cancelled") }
+        include :kept
+
         filter :state do
           operator :is
           value "cancelled"
+        end
+      end
+
+      view :discarded do
+        name -> { I18n.t("nuntius.tables.campaigns.views.discarded") }
+        filter :discarded_at do
+          operator :isnt_empty
         end
       end
 

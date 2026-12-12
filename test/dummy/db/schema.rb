@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -121,7 +121,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_080000) do
     t.string "preview_text"
     t.uuid "account_id", null: false
     t.jsonb "conditions", default: {}, null: false
+    t.datetime "discarded_at"
     t.index ["account_id"], name: "index_nuntius_campaigns_on_account_id"
+    t.index ["discarded_at"], name: "index_nuntius_campaigns_on_discarded_at"
     t.index ["layout_id"], name: "index_nuntius_campaigns_on_layout_id"
     t.index ["list_id"], name: "index_nuntius_campaigns_on_list_id"
     t.index ["old_layout_id"], name: "index_nuntius_campaigns_on_old_layout_id"
@@ -181,7 +183,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_080000) do
     t.integer "subscribers_count"
     t.datetime "updated_at", null: false
     t.uuid "account_id", null: false
+    t.datetime "discarded_at"
     t.index ["account_id"], name: "index_nuntius_lists_on_account_id"
+    t.index ["discarded_at"], name: "index_nuntius_lists_on_discarded_at"
     t.index ["slug"], name: "index_nuntius_lists_on_slug", unique: true
   end
 
@@ -305,8 +309,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_080000) do
     t.boolean "auto_description", default: true, null: false
     t.integer "timebased_limit"
     t.string "key"
+    t.datetime "discarded_at"
     t.index ["account_id", "key"], name: "index_nuntius_templates_on_account_id_and_key", unique: true, where: "(key IS NOT NULL)"
     t.index ["account_id"], name: "index_nuntius_templates_on_account_id"
+    t.index ["discarded_at"], name: "index_nuntius_templates_on_discarded_at"
     t.index ["layout_id"], name: "index_nuntius_templates_on_layout_id"
     t.index ["old_layout_id"], name: "index_nuntius_templates_on_old_layout_id"
   end

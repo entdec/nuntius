@@ -65,6 +65,9 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 - Default views in the admin tables: open (draft and scheduled), sent and cancelled campaigns; enabled and disabled templates; subscribed and unsubscribed subscribers of a list.
 - Admin pages are drawn by frames (`nuntius/admin/shared/_index`, `_page`, `_page_action` and `_attachments`), which an app can have itself to show them in its own look (see [Admin pages](README.md#admin-pages)). Their icons are configurable (`config.icons`), Font Awesome Free's by default, or Pro's with `Nuntius::Configuration::PRO_ICONS`.
 - A message's details (its state, addressee, when it was sent, …) are beside its Preview and Tracking tabs. A list with subscribers shows them as its page, with its settings beside them.
+- Lists, campaigns and templates are discarded rather than deleted, and restored from their tables' Discarded view or their page with the [discard](https://github.com/jhawthorn/discard) gem, a new dependency (a `discarded_at` column, migration `add_discarded_at_to_nuntius_records`; `discard`, `undiscard`, `discarded?` and the `kept` and `discarded` scopes). A discarded template isn't sent, a discarded list can't be chosen for a campaign nor a campaign to it scheduled, and a campaign isn't discarded while it's scheduled or sending. A template sent by key isn't discarded. Copy in the migration with `bin/rails nuntius:install:migrations`.
+- Campaigns and templates are duplicated from their tables and pages (`duplicate`): a campaign as a new draft, a template not enabled and without a key, with its images and translations.
+- A list's subscriber is unsubscribed and subscribed again from the admin, on their page and in the list's table, and the table finds subscribers by their name and metadata, which it shows.
 
 ### Changed
 

@@ -41,6 +41,26 @@ module Nuntius
       # place when the app sends them all by key (config.triggers false; see initialize)
       internal(:key)
 
+      action :duplicate do
+        link { |template| nuntius.duplicate_admin_template_path(template) }
+        icon Nuntius.config.icons[:duplicate]
+        link_attributes data: {"turbo-method": :post}
+      end
+
+      action :discard do
+        show ->(template) { template.discardable? }
+        link { |template| nuntius.discard_admin_template_path(template) }
+        icon Nuntius.config.icons[:discard]
+        link_attributes -> { {data: {"turbo-confirm": I18n.t("nuntius.tables.confirm.discard_template"), "turbo-method": :post}} }
+      end
+
+      action :undiscard do
+        show ->(template) { template.discarded? }
+        link { |template| nuntius.undiscard_admin_template_path(template) }
+        icon Nuntius.config.icons[:undiscard]
+        link_attributes data: {"turbo-method": :post}
+      end
+
       action :delete do
         show ->(template) { template.key.blank? }
         link { |template| nuntius.admin_template_path(template) }
@@ -49,6 +69,17 @@ module Nuntius
       end
 
       order description: :asc
+
+      # Discarded ones only in their own view, where they're restored
+      column(:discarded_at) do
+        internal true
+        filter
+      end
+      partial :kept do
+        filter :discarded_at do
+          operator :is_empty
+        end
+      end
 
       # Enabled ones, as a filter that can be taken off
       partial :enabled do
@@ -60,17 +91,26 @@ module Nuntius
       view :default do
         name -> { I18n.t("nuntius.tables.templates.views.all") }
         include :enabled
+        include :kept
       end
       # The templates of each transport made from the new template's cards
       %w[mail sms push voice].each do |transport|
         view transport.to_sym do
           name -> { I18n.t(transport, scope: "nuntius.transports") }
           include :enabled
+          include :kept
 
           filter :transport do
             operator :is
             value transport
           end
+        end
+      end
+
+      view :discarded do
+        name -> { I18n.t("nuntius.tables.templates.views.discarded") }
+        filter :discarded_at do
+          operator :isnt_empty
         end
       end
 

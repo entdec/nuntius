@@ -34,7 +34,7 @@ module Nuntius
     end
 
     def send_due
-      Nuntius::Template.where(enabled: true).where.not(interval: nil).each do |template|
+      Nuntius::Template.where(enabled: true).kept.where.not(interval: nil).each do |template|
         messenger_class = Nuntius::BaseMessenger.messenger_for_class(template.klass)
         unless messenger_class&.timestamp_for(template.event, template.klass)
           Nuntius.config.logger.warn("Nuntius: template #{template.id} (#{template.klass} #{template.event}) has an interval, but #{template.event} isn't around a timestamp: not sent")

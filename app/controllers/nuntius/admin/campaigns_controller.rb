@@ -96,6 +96,22 @@ module Nuntius
         redirect_to :edit_admin_campaign, status: :see_other
       end
 
+      # A new draft like it, to change and send again
+      def duplicate
+        redirect_to edit_admin_campaign_path(@campaign.duplicate), notice: t(".duplicated"), status: :see_other
+      end
+
+      # Out of the table's views but Discarded; not while it's scheduled or sending
+      def discard
+        @campaign.discard
+        redirect_to :admin_campaigns, status: :see_other
+      end
+
+      def undiscard
+        @campaign.undiscard
+        redirect_to :edit_admin_campaign, status: :see_other
+      end
+
       private
 
       # What its editor submits: the email editor's, or the message editor's document
@@ -109,7 +125,8 @@ module Nuntius
 
       def set_objects
         @campaign = params[:id] ? Nuntius::Campaign.visible.find(params[:id]) : Nuntius::Campaign.new(campaign_params)
-        @lists = Nuntius::List.visible
+        # A discarded list isn't chosen, but stays the one it has
+        @lists = Nuntius::List.visible.kept.or(Nuntius::List.visible.where(id: @campaign.list_id)).order(:name)
         @layouts = Nuntius::Layout.visible
         @messages = Nuntius::Message.where(campaign: @campaign)
       end

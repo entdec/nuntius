@@ -41,6 +41,7 @@ en:
         slug: Slug
         subscribers_count: Subscriber count
       nuntius/subscriber:
+        metadata: Metadata
         test_recipient: Receives test messages
       nuntius/template:
         description: Description
@@ -181,14 +182,24 @@ en:
         delete_layout: Are you sure you want to delete the layout?
         delete_template: Are you sure you want to delete the template?
         resend_message: Are you sure you want to resend the message?
+        discard_campaign: Are you sure you want to discard this campaign? It stays, under Discarded.
+        discard_template: Are you sure you want to discard this template? It isn't sent while it's discarded.
+        discard_list: Are you sure you want to discard this list? It can't be chosen for a campaign while it's discarded; its subscribers can still unsubscribe.
+        unsubscribe_subscriber: Are you sure you want to unsubscribe them from this list?
       campaigns:
         views:
           open: Open
           sent: Sent
           cancelled: Cancelled
+          discarded: Discarded
       templates:
         views:
           all: All
+          discarded: Discarded
+      lists:
+        views:
+          all: All
+          discarded: Discarded
       subscribers:
         views:
           subscribed: Subscribed
@@ -224,6 +235,8 @@ en:
         create:
           only_images: Only images can be uploaded
       campaigns:
+        duplicate:
+          duplicated: "This is a copy, a new draft."
         new:
           title: New campaign
         edit:
@@ -313,6 +326,11 @@ en:
             metadata: Metadata
             subscribers: Subscribers
             test_recipient_hint: "Receives a campaign's test messages, sent with its Send test button."
+            unsubscribed_at: "Unsubscribed on %{time}."
+          unsubscribe:
+            unsubscribed: "%{name} is unsubscribed."
+          resubscribe:
+            resubscribed: "%{name} is subscribed again."
           import:
             title: Import subscribers
             file_label: CSV file
@@ -374,6 +392,8 @@ en:
                 preview: Preview
                 tracking: Tracking
       templates:
+        duplicate:
+          duplicated: "This is a copy. It isn't enabled yet, so the original alone is sent until you enable it."
         customize:
           no_layout: "Make a layout first, for your own version to go in."
         new:
@@ -449,6 +469,13 @@ en:
       show:
         unsubscribe: Unsubscribe
         resubscribe: Resubscribe
+    actions:
+      duplicate: Duplicate
+      undiscard: Restore
+      unsubscribe: Unsubscribe
+      resubscribe: Resubscribe
+    duplicate:
+      name: "%{name} (copy)"
     context_menu:
       resend: Resend
       root: Root

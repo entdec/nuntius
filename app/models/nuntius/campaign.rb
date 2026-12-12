@@ -7,6 +7,9 @@ module Nuntius
     include Nuntius::Concerns::EmailDesigned
     include Nuntius::Concerns::Conditional
     include Nuntius::Concerns::FromAddress
+    include Discard::Model
+
+    before_discard { throw :abort unless discardable? }
 
     yamlify :metadata
 
@@ -38,7 +41,7 @@ module Nuntius
       # A scheduled campaign is published by CampaignPublishJob at its
       # publish_at, or within a minute without one
       event :schedule do
-        transition draft: :scheduled, if: :list
+        transition draft: :scheduled, if: :sendable?
       end
 
       event :deschedule do
@@ -68,6 +71,20 @@ module Nuntius
       end
     end
 
+    # What it is, as a new draft to change and send again, with its images
+    def duplicate
+      copy = Campaign.new(attributes.except(*%w[id name state publish_at discarded_at created_at updated_at]))
+      copy.assign_attributes(name: I18n.t("nuntius.duplicate.name", name: name), list: (list unless list&.discarded?))
+      copy.save!(validate: false)
+      copy.images.attach(images.map(&:blob)) if images.attached?
+      copy
+    end
+
+    # Not while it's on its way
+    def discardable?
+      kept? && !scheduled? && !sending?
+    end
+
     # Sends the campaign as it is now to its list's test recipients, as often as
     # needed; returns their test messages
     def send_test
@@ -87,6 +104,11 @@ module Nuntius
       types = list ? list.subscribers.where.not(nuntiable_type: nil).distinct.pluck(:nuntiable_type) : []
       types.map { |type| Variables.for_class(type) }.reduce(Variables.account, :merge)
         .merge("campaign" => CampaignDrop, "subscriber" => SubscriberDrop, "subscriber_url" => :string)
+    end
+
+    # It's sent to a list, and neither it nor its list is discarded
+    def sendable?
+      list.present? && !discarded? && !list.discarded?
     end
 
     private

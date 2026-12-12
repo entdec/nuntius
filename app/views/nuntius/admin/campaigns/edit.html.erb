@@ -19,6 +19,7 @@
       <% end %>
     <% end %>
     <% actions = @campaign.persisted? ? [Nuntius::PageAction.new(id: :send_test, label: t(".send_test"), link: send_test_admin_campaign_path(@campaign), submit: true)] : [] %>
+    <% actions += nuntius_copy_actions(@campaign) %>
     <%= nuntius_page :nuntius_admin_campaigns, title: title, icon: nuntius_icon(:campaign), form: f, actions: actions, back: (@back_path if @campaign.new_record?) do |page| %>
       <% if editor %>
         <%# The editor fills the tab %>
@@ -97,7 +98,7 @@
     <% end %>
   <% end %>
 <% else %>
-  <% actions = [] %>
+  <% actions = nuntius_copy_actions(@campaign) %>
   <% actions << Nuntius::PageAction.new(id: :deschedule, label: t(".deschedule"), link: deschedule_admin_campaign_path(@campaign), method: :post) if @campaign.can_deschedule? %>
   <% actions << Nuntius::PageAction.new(id: :cancel, label: t(".cancel"), link: cancel_admin_campaign_path(@campaign), method: :post, confirm: t("campaign_cancel_confirm")) if @campaign.can_cancel? %>
   <%= nuntius_page :nuntius_admin_campaigns, title: @campaign.name, icon: nuntius_icon(:campaign), actions: actions do |page| %>

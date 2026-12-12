@@ -42,6 +42,7 @@ nl:
         slug: Slug
         subscribers_count: Aantal abonnees
       nuntius/subscriber:
+        metadata: Metadata
         test_recipient: Ontvangt testmails
       nuntius/template:
         description: Omschrijving
@@ -192,14 +193,24 @@ nl:
         delete_layout: Weet je zeker dat je deze huisstijl wilt verwijderen?
         delete_template: Weet je zeker dat je dit sjabloon wilt verwijderen?
         resend_message: Weet je zeker dat je dit bericht opnieuw wilt versturen?
+        discard_campaign: Weet je zeker dat je deze campagne wilt weggooien? Hij blijft bewaard, onder Weggegooid.
+        discard_template: Weet je zeker dat je dit sjabloon wilt weggooien? Het wordt niet verstuurd zolang het weggegooid is.
+        discard_list: Weet je zeker dat je deze lijst wilt weggooien? Hij kan dan niet voor een campagne gekozen worden; abonnees kunnen zich nog wel afmelden.
+        unsubscribe_subscriber: Weet je zeker dat je deze abonnee van de lijst wilt afmelden?
       campaigns:
         views:
           open: Open
           sent: Verzonden
           cancelled: Geannuleerd
+          discarded: Weggegooid
       templates:
         views:
           all: Alle
+          discarded: Weggegooid
+      lists:
+        views:
+          all: Alle
+          discarded: Weggegooid
       subscribers:
         views:
           subscribed: Geabonneerd
@@ -235,6 +246,8 @@ nl:
         create:
           only_images: Je kunt alleen afbeeldingen uploaden
       campaigns:
+        duplicate:
+          duplicated: "Dit is een kopie, een nieuw concept."
         new:
           title: Nieuwe campagne
         edit:
@@ -324,6 +337,11 @@ nl:
             metadata: Metadata
             subscribers: Abonnees
             test_recipient_hint: "Ontvangt de testmails van een campagne, verstuurd met de knop Verstuur test."
+            unsubscribed_at: "Afgemeld op %{time}."
+          unsubscribe:
+            unsubscribed: "%{name} is afgemeld."
+          resubscribe:
+            resubscribed: "%{name} is weer aangemeld."
           import:
             title: Abonnees importeren
             file_label: CSV-bestand
@@ -387,6 +405,8 @@ nl:
                 preview: Preview
                 tracking: Tracking
       templates:
+        duplicate:
+          duplicated: "Dit is een kopie. Het staat nog niet aan, dus alleen het origineel wordt verstuurd tot je het aanzet."
         customize:
           no_layout: "Maak eerst een huisstijl, waarin je eigen versie komt."
         new:
@@ -462,6 +482,13 @@ nl:
       show:
         unsubscribe: Uitschrijven
         resubscribe: Opnieuw inschrijven
+    actions:
+      duplicate: Dupliceren
+      undiscard: Terugzetten
+      unsubscribe: Afmelden
+      resubscribe: Opnieuw aanmelden
+    duplicate:
+      name: "%{name} (kopie)"
     context_menu:
       resend: Verstuur opnieuw
       root: Root

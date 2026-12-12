@@ -1,6 +1,9 @@
 <%= form_with model: @subscriber, url: @subscriber.new_record? ? admin_list_subscribers_path(@list) : admin_list_subscriber_path(@list, @subscriber), builder: FormComponents::FormBuilder do |f| %>
-  <%= nuntius_page :nuntius_admin_lists_subscribers, title: t(".subscribers"), icon: nuntius_icon(:subscriber), form: f, back: edit_admin_list_path(@list) do %>
+  <%= nuntius_page :nuntius_admin_lists_subscribers, title: t(".subscribers"), icon: nuntius_icon(:subscriber), form: f, actions: nuntius_subscriber_actions(@subscriber), back: edit_admin_list_path(@list) do %>
     <div class="grid grid-cols-12 gap-4">
+      <% if @subscriber.unsubscribed_at %>
+        <p class="col-span-12 text-sm text-gray-600 dark:text-gray-400"><%= t(".unsubscribed_at", time: l(@subscriber.unsubscribed_at, format: :long)) %></p>
+      <% end %>
       <div class="col-span-12 sm:col-span-6"><%= f.text_field :first_name %></div>
       <div class="col-span-12 sm:col-span-6"><%= f.text_field :last_name %></div>
       <div class="col-span-12"><%= f.text_field :phone_number %></div>
