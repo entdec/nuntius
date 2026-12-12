@@ -23,6 +23,8 @@ module Nuntius
     def deliver_test
       transporter = BaseTransport.class_from_name(campaign.transport).new
       campaign.list.subscribers.test_recipients.each do |subscriber|
+        next if address_for(subscriber).blank?
+
         messages << new_message(subscriber)
         transporter.deliver(messages.last)
       end
@@ -32,6 +34,8 @@ module Nuntius
       transporter = BaseTransport.class_from_name(campaign.transport).new
       campaign.list.subscribers.subscribed.each do |subscriber|
         break if campaign.reload.cancelled?
+        # Someone without an address for its transport (an email for mail) gets nothing, rather than stopping the rest
+        next if address_for(subscriber).blank?
         next if Nuntius.config.triggers && !campaign.conditions_met?(assigns_for(subscriber))
 
         transporter.deliver(new_message(subscriber))
@@ -51,14 +55,7 @@ module Nuntius
       end
 
       message.from = render(:from, assigns, locale, message: message)
-      message.to = case campaign.transport
-      when "mail"
-        subscriber.email
-      when "sms"
-        subscriber.phone_number
-      when "voice"
-        subscriber.phone_number
-      end
+      message.to = address_for(subscriber)
 
       message.subject = render(:subject_to_send, assigns, locale, message: message)
       message.subject = "[Test] #{message.subject}" if test_only
@@ -70,6 +67,14 @@ module Nuntius
 
       message.save!
       message
+    end
+
+    # Where its message goes: the subscriber's email for mail, phone number for an SMS or a call
+    def address_for(subscriber)
+      case campaign.transport
+      when "mail" then subscriber.email
+      when "sms", "voice" then subscriber.phone_number
+      end
     end
 
     # The Liquid variables of a subscriber's message, but its subscriber_url:

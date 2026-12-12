@@ -5,6 +5,10 @@ module Nuntius
     # We split per email address, to allow easy resends
     # The From as the app holds it (config.mail_from), when it does
     def deliver(message)
+      tos = message.to.to_s.split(/[\s;,]+/).compact_blank
+      # Nowhere to send it
+      return message.tap(&:no_recipient) if tos.empty?
+
       from = Nuntius.config.mail_from(message)
       message.from = from if from.present?
 
@@ -13,8 +17,6 @@ module Nuntius
       message.text = premailer.to_plain_text
 
       message.request_id = SecureRandom.uuid
-
-      tos = message.to.to_s.split(/[\s;,]+/)
 
       messages = []
       message.to = tos.first
