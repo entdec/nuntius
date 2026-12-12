@@ -121,5 +121,42 @@ module Nuntius
       assert_equal list.subscribers.subscribed.count, campaign.messages.count
       assert_operator campaign.messages.count, :>, 1
     end
+
+    test "a subscriber without an email gets no mail, and the others still do" do
+      list = nuntius_lists(:valentines)
+      juliet = list.subscribers.create!(email: "juliet@example.com", first_name: "Juliet")
+      nobody = list.subscribers.create!(first_name: "Nobody")
+      campaign = campaign_in(blocks_layout, list: list)
+      campaign.state = "sending"
+      campaign.save!
+
+      Mail::TestMailer.deliveries.clear
+      TriggersOff.off { perform_enqueued_jobs { DeliverCampaignService.perform(campaign: campaign) } }
+
+      assert_not_includes campaign.messages.map(&:subscriber), nobody
+      assert_includes campaign.messages.map(&:subscriber), juliet
+      assert_equal list.subscribers.subscribed.count - 1, campaign.messages.count
+      assert_includes Mail::TestMailer.deliveries.flat_map(&:to), "juliet@example.com"
+      assert campaign.reload.sent?
+    end
+
+    test "a test skips a test recipient without an email" do
+      list = nuntius_lists(:valentines)
+      juliet = list.subscribers.create!(email: "juliet@example.com", first_name: "Juliet", test_recipient: true)
+      list.subscribers.create!(first_name: "Nobody", test_recipient: true)
+      campaign = campaign_in(blocks_layout, list: list)
+      campaign.save!
+
+      perform_enqueued_jobs { campaign.send_test }
+
+      assert_equal [juliet], campaign.test_messages.map(&:subscriber)
+    end
+
+    test "a mail without an address has no recipient, rather than failing" do
+      message = Message.create!(transport: "mail", to: " ", subject: "Hi", html: "<p>Hi</p>")
+
+      assert_same message, MailTransport.new.deliver(message)
+      assert message.reload.no_recipient?
+    end
   end
 end
