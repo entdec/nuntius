@@ -21,3 +21,6 @@ test/dummy/log/*
 mise.toml
 .devcontainer/.env
 .devcontainer/de-host/
+
+# Design docs and plans stay local
+docs/plans
