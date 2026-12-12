@@ -2,15 +2,13 @@
 
 module Nuntius
   class MessageTrackingsTable < Nuntius::ApplicationTable
-    definition do
-      model Nuntius::MessageTracking
+    model Nuntius::MessageTracking
 
-      column(:url)
-      column(:count)
-      column(:updated_at)
+    column(:url)
+    column(:count)
+    column(:updated_at)
 
-      order updated_at: :desc
-    end
+    order updated_at: :desc
 
     private
 

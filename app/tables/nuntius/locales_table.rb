@@ -2,14 +2,12 @@
 
 module Nuntius
   class LocalesTable < Nuntius::ApplicationTable
-    definition do
-      model Nuntius::Locale
+    model Nuntius::Locale
 
-      column(:key)
-      order key: :asc
+    column(:key)
+    order key: :asc
 
-      link { |locale| nuntius.edit_admin_locale_path(locale) }
-    end
+    link { |locale| nuntius.edit_admin_locale_path(locale) }
 
     private
 
