@@ -124,7 +124,7 @@ module Nuntius
     # sign-in code
     option :global_only_keys, default: []
     # How a list's subscribers are imported: true for Nuntius' own Import from a CSV on a list's page,
-    # :arcie for arcie-rails' (the app has arcie-rails 0.3 or later and mounts it), false for none (an app with its own)
+    # :arcie for arcie-rails' (the app has arcie-rails 0.1 or later and mounts it), false for none (an app with its own)
     option :subscribers_import, default: true
 
     # Also takes "arcie" (a string, from an environment or a settings file) for :arcie, and "true" or "false"

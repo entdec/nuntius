@@ -119,7 +119,7 @@ module Nuntius
       Arcie::Rails::Definition.stub(:method_defined?, ->(name, *) { name != :target_scope }) do
         error = assert_raises(RuntimeError) { Nuntius::Subscriber.declare_arcie_importer }
 
-        assert_match(/arcie-rails 0.3/, error.message)
+        assert_match(/arcie-rails 0.1/, error.message)
       end
     end
   end

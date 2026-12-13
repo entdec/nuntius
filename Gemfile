@@ -31,8 +31,7 @@ gem "tailwindcss-rails", "~> 4.0"
 gem "overmind", require: false
 
 # The dummy app imports subscribers with arcie-rails (config.subscribers_import = :arcie)
-gem "arcie", git: "git@github.com:tdegrunt/arcie.git"
-gem "arcie-rails", git: "git@github.com:tdegrunt/arcie-rails.git", branch: "import-targets"
+gem "arcie-rails", ">= 0.1"
 
 group :test do
   gem "vcr", "~> 6.0", require: false

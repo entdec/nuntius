@@ -27,7 +27,7 @@ module Nuntius
     # Declared again, it replaces the importer.
     def self.declare_arcie_importer
       unless defined?(Arcie::Rails::Definition) && Arcie::Rails::Definition.method_defined?(:target_scope)
-        raise "config.subscribers_import = :arcie needs arcie-rails 0.3 or later (importers with a target_scope)"
+        raise "config.subscribers_import = :arcie needs arcie-rails 0.1 or later (importers with a target_scope)"
       end
 
       arcie_importable :list,
