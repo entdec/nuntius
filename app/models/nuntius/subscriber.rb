@@ -31,13 +31,13 @@ module Nuntius
       end
 
       arcie_importable :list,
-        target_scope: -> { Nuntius::List.visible },
+        target_scope: -> { Nuntius::List.visible.kept },
         scope: ->(list) { list.subscribers },
         allow: %i[first_name last_name email phone_number tags],
         unique_by: [%i[list_id email]],
         extra_attributes_store: :metadata,
         label: -> { I18n.t("nuntius.imports.subscribers") },
-        after_import: ->(inserted:, updated:, target:) { Nuntius::List.reset_counters(target.id, :subscribers) }
+        after_import: ->(inserted:, updated:, target:) { Nuntius::List.reset_counters(target.id, :subscribers) if target }
     end
 
     declare_arcie_importer if Nuntius.config.subscribers_import == :arcie

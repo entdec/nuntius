@@ -140,7 +140,10 @@ module Nuntius
     def nuntius_import_subscribers_action(list)
       link = case Nuntius.config.subscribers_import
       when :arcie
-        arcie.new_import_path(resource: Nuntius::Subscriber::ARCIE_RESOURCE, target: list.to_sgid(for: "arcie").to_s)
+        # Without arcie mounted as "arcie" (its default name) there is no page to open
+        if respond_to?(:arcie)
+          arcie.new_import_path(resource: Nuntius::Subscriber::ARCIE_RESOURCE, target: list.to_sgid(for: "arcie").to_s)
+        end
       when true
         nuntius.import_admin_list_subscribers_path(list)
       end

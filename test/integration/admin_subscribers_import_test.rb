@@ -44,6 +44,31 @@ class AdminSubscribersImportTest < ActionDispatch::IntegrationTest
     assert_equal "subscriber-list", params["resource"]
   end
 
+  test "arcie's import is taken as a string too" do
+    Nuntius.config.subscribers_import = "arcie"
+    assert_equal :arcie, Nuntius.config.subscribers_import
+    Nuntius::Subscriber.declare_arcie_importer
+
+    assert import_link, "the Import action links to arcie"
+    get "/nuntius/admin/lists/#{@list.id}/subscribers/import"
+    assert_response :not_found
+
+    Nuntius.config.subscribers_import = "true"
+    assert_equal true, Nuntius.config.subscribers_import
+    Nuntius.config.subscribers_import = "false"
+    assert_equal false, Nuntius.config.subscribers_import
+  end
+
+  test "without arcie mounted as arcie the list has no Import, rather than failing" do
+    Nuntius.config.subscribers_import = :arcie
+    view = ActionView::Base.empty.extend(Nuntius::ApplicationHelper)
+    view.define_singleton_method(:nuntius_action) { |*args, **| args }
+    view.define_singleton_method(:nuntius_icon) { |*| nil }
+
+    assert_not view.respond_to?(:arcie)
+    assert_nil view.nuntius_import_subscribers_action(@list)
+  end
+
   test "with :arcie Nuntius's own import isn't there" do
     with_arcie
 

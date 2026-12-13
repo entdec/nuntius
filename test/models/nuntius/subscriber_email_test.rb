@@ -33,6 +33,22 @@ module Nuntius
       assert_equal "juliet@example.com", romeo.reload[:email]
     end
 
+    test "the migration trims stored emails too, leaves clean ones, and makes a blank one none" do
+      romeo = nuntius_subscribers(:romeo)
+      list = romeo.list
+      clean = list.subscribers.create!(email: "clean@example.com")
+      blank = Subscriber.insert_all!([{list_id: list.id, email: "   ", created_at: Time.current, updated_at: Time.current}]).first["id"]
+      romeo.update_column(:email, "  Juliet@Example.com ")
+      clean_updated_at = clean.reload.updated_at
+
+      ActiveRecord::Migration.suppress_messages { LowercaseNuntiusSubscriberEmails.new.up }
+
+      assert_equal "juliet@example.com", romeo.reload[:email]
+      assert_equal "clean@example.com", clean.reload[:email]
+      assert_nil Subscriber.find(blank)[:email]
+      assert_equal clean_updated_at, clean.updated_at
+    end
+
     test "an address that isn't one is refused when it's given or changed; one stored before can still be unsubscribed" do
       list = nuntius_lists(:valentines)
       assert list.subscribers.new(email: "juliet@example.com").valid?

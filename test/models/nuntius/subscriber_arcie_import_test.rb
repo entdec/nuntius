@@ -30,6 +30,15 @@ module Nuntius
       importer
     end
 
+    test "a discarded list can't be imported into, and an import with no target imports nothing to count" do
+      definition = Nuntius::Subscriber.arcie_importable_definition(:list)
+
+      assert_includes definition.target_scope.call, @list
+      @list.discard
+      assert_not_includes definition.target_scope.call, @list
+      assert_nothing_raised { definition.call_after_import(inserted: [], updated: [], target: nil) }
+    end
+
     test "rows go into the target list" do
       other = @other_list.subscribers.create!(email: "other@example.com")
 

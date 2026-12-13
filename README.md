@@ -17,7 +17,7 @@ bin/rails nuntius:install:migrations
 bin/rails db:migrate
 ```
 
-Nuntius' admin pages need importmap-rails, Propshaft, Tailwind CSS 4 through tailwindcss-rails 4.3 or later (for engine support), [Mensa](https://github.com/entdec/mensa) for their tables, and [FormComponents](https://github.com/entdec/form_components) for their forms, a dependency from GitHub: add `gem "form_components", github: "entdec/form_components"` to your Gemfile. Import Nuntius' JavaScript, which uses your app's Stimulus application (`window.Stimulus`) or starts one, and register FormComponents' controllers with it:
+Nuntius' admin pages need importmap-rails, Propshaft, Tailwind CSS 4 through tailwindcss-rails 4.3 or later (for engine support), [Mensa](https://github.com/entdec/mensa) 0.10 or later (the tables use its class-body table syntax; 0.14.1 or later with `:arcie`, whose arcie-rails needs it) for their tables, and [FormComponents](https://github.com/entdec/form_components) for their forms, a dependency from GitHub: add `gem "form_components", github: "entdec/form_components"` to your Gemfile. Import Nuntius' JavaScript, which uses your app's Stimulus application (`window.Stimulus`) or starts one, and register FormComponents' controllers with it:
 
 ```js
 // app/javascript/application.js
@@ -251,9 +251,9 @@ end
 
 - `true` (the default): Nuntius' own import, a page that takes a CSV and queues `ImportSubscribersJob`, which tells its outcome with `import_subscribers.nuntius`.
 - `false`: none. The action and its page are taken away, and the app adds its own action to the list's page (see [Admin pages](#admin-pages)), creating subscribers with `list.subscribers.create(...)`.
-- `:arcie`: the Import opens [arcie-rails](https://github.com/tdegrunt/arcie-rails)' sheet for the list, its rows going into that list and matched by email whatever its case. Nuntius' own import page isn't there (404). arcie-rails is a separate gem that the app adds itself, Nuntius doesn't depend on it: the app has arcie-rails 0.3 or later (and Mensa 0.14.1 or later), runs `arcie:install` and its migrations, mounts its engine, sets `Arcie::Rails.parent_controller` to a controller that sets the current account (the lists arcie finds are `Nuntius::List.visible`'s, none without an account), and sets `Arcie::Rails.current_owner` (as `-> { Current.account }`). Arcie tells the outcome of an import (`Arcie::Rails.after_run`), not `import_subscribers.nuntius`. The lists it can import into are the current account's, so a link to another account's list is a 404.
+- `:arcie` (the string `"arcie"` too): the Import opens [arcie-rails](https://github.com/tdegrunt/arcie-rails)' sheet for the list, its rows going into that list and matched by email whatever its case. Nuntius' own import page isn't there (404). arcie-rails is a separate gem that the app adds itself, Nuntius doesn't depend on it: the app has arcie-rails 0.3 or later (and Mensa 0.14.1 or later), runs `arcie:install` and its migrations, mounts its engine with its default name (`as: "arcie"`, which the Import link goes through; without it there is no Import on the list's page), sets `Arcie::Rails.parent_controller` to a controller that sets the current account (the lists arcie finds are `Nuntius::List.visible`'s, none without an account), and sets `Arcie::Rails.current_owner` (as `-> { Current.account }`). Arcie tells the outcome of an import (`Arcie::Rails.after_run`), not `import_subscribers.nuntius`. The lists it can import into are the current account's, so a link to another account's list is a 404.
 
-An app's own importers into a list declare `target_scope: -> { Nuntius::List.visible }` in a `to_prepare`, so they find the same lists.
+An app's own importers into a list declare `target_scope: -> { Nuntius::List.visible.kept }` (a discarded list isn't imported into) in a `to_prepare`, so they find the same lists.
 
 **More.** To add to every admin page's controller, include your own concern in Nuntius' when your app loads:
 

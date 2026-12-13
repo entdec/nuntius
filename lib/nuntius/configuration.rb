@@ -126,6 +126,16 @@ module Nuntius
     # How a list's subscribers are imported: true for Nuntius' own Import from a CSV on a list's page,
     # :arcie for arcie-rails' (the app has arcie-rails 0.3 or later and mounts it), false for none (an app with its own)
     option :subscribers_import, default: true
+
+    # Also takes "arcie" (a string, from an environment or a settings file) for :arcie, and "true" or "false"
+    def subscribers_import=(value)
+      @subscribers_import = case value.to_s
+      when "arcie" then :arcie
+      when "true" then true
+      when "false" then false
+      else value
+      end
+    end
     # The hour from which templates about a date (a birthday) are sent on it
     option :timebased_send_hour, default: 9
     # At most this many messages a timebased template sends in a run; one that
