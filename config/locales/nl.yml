@@ -116,6 +116,8 @@ nl:
       templates:
         new: Nieuw sjabloon
   nuntius:
+    imports:
+      subscribers: Abonnees
     life_cycle:
       created: aangemaakt
       updated: gewijzigd

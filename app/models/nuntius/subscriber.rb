@@ -19,6 +19,29 @@ module Nuntius
 
     yamlify :metadata
 
+    # The importer's resource key in arcie-rails' routes (the model's param key and the importer's name)
+    ARCIE_RESOURCE = "subscriber-list"
+
+    # Imports into a list with arcie-rails, when config.subscribers_import is :arcie. A row goes into
+    # the list (the target) and is matched by its email; its columns other than those allowed go into metadata.
+    # Declared again, it replaces the importer.
+    def self.declare_arcie_importer
+      unless defined?(Arcie::Rails::Definition) && Arcie::Rails::Definition.method_defined?(:target_scope)
+        raise "config.subscribers_import = :arcie needs arcie-rails 0.3 or later (importers with a target_scope)"
+      end
+
+      arcie_importable :list,
+        target_scope: -> { Nuntius::List.visible },
+        scope: ->(list) { list.subscribers },
+        allow: %i[first_name last_name email phone_number tags],
+        unique_by: [%i[list_id email]],
+        extra_attributes_store: :metadata,
+        label: -> { I18n.t("nuntius.imports.subscribers") },
+        after_import: ->(inserted:, updated:, target:) { Nuntius::List.reset_counters(target.id, :subscribers) }
+    end
+
+    declare_arcie_importer if Nuntius.config.subscribers_import == :arcie
+
     def name
       [first_name, last_name].compact.join(" ").presence || email
     end

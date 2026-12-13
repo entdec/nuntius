@@ -103,6 +103,8 @@ en:
       templates:
         new: New template
   nuntius:
+    imports:
+      subscribers: Subscribers
     life_cycle:
       created: created
       updated: updated

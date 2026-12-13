@@ -50,6 +50,62 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "arcie_exports", force: :cascade do |t|
+    t.string "resource", null: false
+    t.string "status", default: "exporting", null: false
+    t.integer "records_count"
+    t.integer "processed_count"
+    t.integer "rows_count"
+    t.text "error_message"
+    t.string "job_id"
+    t.datetime "heartbeat_at"
+    t.uuid "user_id"
+    t.string "owner_type"
+    t.string "owner_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_arcie_exports_on_created_at"
+    t.index ["owner_type", "owner_id", "created_at"], name: "index_arcie_exports_on_owner_type_and_owner_id_and_created_at"
+    t.index ["resource", "created_at"], name: "index_arcie_exports_on_resource_and_created_at"
+    t.index ["user_id"], name: "index_arcie_exports_on_user_id"
+  end
+
+  create_table "arcie_imports", force: :cascade do |t|
+    t.string "resource", null: false
+    t.string "filename"
+    t.string "status", default: "draft", null: false
+    t.integer "rows_count"
+    t.integer "processed_count"
+    t.integer "imported_count"
+    t.integer "failed_count"
+    t.text "error_message"
+    t.string "job_id"
+    t.datetime "heartbeat_at"
+    t.datetime "tested_at"
+    t.datetime "imported_at"
+    t.uuid "user_id"
+    t.string "owner_type"
+    t.string "owner_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "target_type"
+    t.string "target_id"
+    t.index ["created_at"], name: "index_arcie_imports_on_created_at"
+    t.index ["owner_type", "owner_id", "created_at"], name: "index_arcie_imports_on_owner_type_and_owner_id_and_created_at"
+    t.index ["resource", "created_at"], name: "index_arcie_imports_on_resource_and_created_at"
+    t.index ["target_type", "target_id", "resource", "created_at"], name: "idx_on_target_type_target_id_resource_created_at_949d6a1c78"
+    t.index ["user_id"], name: "index_arcie_imports_on_user_id"
+  end
+
+  create_table "arcie_row_results", force: :cascade do |t|
+    t.bigint "import_id", null: false
+    t.integer "row_number", null: false
+    t.string "record_id"
+    t.boolean "inserted"
+    t.json "messages"
+    t.index ["import_id", "row_number"], name: "index_arcie_row_results_on_import_id_and_row_number", unique: true
+  end
+
   create_table "mensa_exports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "table_name", null: false
     t.uuid "table_view_id"
