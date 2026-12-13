@@ -4,13 +4,13 @@ require "test_helper"
 
 module Nuntius
   class OldLayoutTest < ActiveSupport::TestCase
-    test "a template that still has an old layout renders inside it" do
+    test "a template that still has an old layout renders inside it, its body as written (no Markdown)" do
       old_layout = OldLayout.create!(name: "Shop", data: %(<div class="shell">{{ content }}</div><footer>{{ template.layout.name }}</footer>))
-      template = Template.new(transport: "mail", klass: "Custom", event: "welcome#x", html: "Hello {{ name }}", to: "test@example.com", old_layout: old_layout)
+      template = Template.new(transport: "mail", klass: "Custom", event: "welcome#x", html: "Hello *{{ name }}*", to: "test@example.com", old_layout: old_layout)
 
       message = template.new_messages({}, {"name" => "Ann"}).first
 
-      assert_includes message.html, %(<div class="shell"><p>Hello Ann</p>)
+      assert_includes message.html, %(<div class="shell">Hello *Ann*</div>)
       assert_includes message.html, "<footer>Shop</footer>"
       assert template.translation_scope.start_with?("shop.")
     end

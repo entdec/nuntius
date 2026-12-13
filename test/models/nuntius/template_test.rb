@@ -65,7 +65,7 @@ module Nuntius
       VCR.use_cassette("example_logo_with_content_disposition", match_requests_on: [:body]) do
         t = Template.new(transport: "mail", html: %(Hello {%attach 'https://www.example.com/assets/images/logo.png'%}), to: "test@example.com")
         m = t.new_messages({}).first
-        assert_equal "<p>Hello</p>\n", m.html
+        assert_equal "Hello ", m.html
         assert_equal 1, m.attachments.size
 
         attachment = m.attachments.first
@@ -82,7 +82,7 @@ module Nuntius
 
       t = Template.new(transport: "mail", html: %(Hello {%attach account.logo%}), to: "test@example.com")
       m = t.new_messages({}, {"account" => account}).first
-      assert_equal "<p>Hello</p>\n", m.html
+      assert_equal "Hello ", m.html
       assert_equal 1, m.attachments.size
 
       attachment = m.attachments.first
@@ -98,7 +98,7 @@ module Nuntius
 
       t = Template.new(transport: "mail", html: %(Hello {%assign atts = account.attachments | where: 'filename', 'logo_blue@3x.png'%}{%attach atts.first%}), to: "test@example.com")
       m = t.new_messages({}, {"account" => account}).first
-      assert_equal "<p>Hello</p>\n", m.html
+      assert_equal "Hello ", m.html
       assert_equal 1, m.attachments.size
 
       attachment = m.attachments.first

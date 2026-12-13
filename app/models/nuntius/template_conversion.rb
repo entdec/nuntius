@@ -4,8 +4,8 @@ module Nuntius
   # Converts a template with an old layout into the email editor: its body
   # goes into one HTML block in the Content block of a new layout.
   #
-  # The body becomes HTML the way it is sent now (Markdown), with its Liquid
-  # left as it is, and is cleaned up so MJML takes it (closed tags, quoted
+  # The body is HTML, as it is sent now, with its Liquid left as it is, and
+  # is cleaned up so MJML takes it (closed tags, quoted
   # attributes). Liquid that MJML would not take is written another way
   # that means the same: no < in tags, single quotes inside attributes. The
   # old layout and body are kept in converted_from.
@@ -14,7 +14,6 @@ module Nuntius
     TOKEN_ATTRIBUTE = /(nuntiusliquid\d+x)=""/
     HTML_TAG = /<[a-zA-Z][^<>]*>/
     QUOTED_OR_TOKEN = /("[^"]*"|'[^']*')|(nuntiusliquid\d+x)/
-    ONLY_TAGS = /\A(?:\s*nuntiusliquid\d+x)+\s*\z/
     OPERAND = /"[^"]*"|'[^']*'|[^\s<>=!]+/
     # MJML takes no < in text: a < b becomes b > a
     LESS_THAN = /(#{OPERAND})\s*<(=?)\s*(#{OPERAND})/
@@ -60,20 +59,14 @@ module Nuntius
         "nuntiusliquid#{liquid.size - 1}x"
       end
       # Liquid between attributes ({% if %}style="…"{% endif %}) gets spaces
-      # around it, or Markdown takes the tag for text
+      # around it, or the parser takes it for part of an attribute
       source = source.gsub(HTML_TAG) { |tag| tag.gsub(QUOTED_OR_TOKEN) { $1 || " #{$2} " } }
 
-      fragment = Nokogiri::HTML4::DocumentFragment.parse(Tilt["markdown"].new { source }.render)
-      # A line with only Liquid tags ({% if %}, {% assign %}) is no paragraph
-      fragment.css("p").each do |paragraph|
-        next unless paragraph.element_children.empty? && paragraph.text.match?(ONLY_TAGS)
-        next unless paragraph.text.scan(TOKEN).flatten.all? { |index| liquid[index.to_i].start_with?("{%") }
-
-        paragraph.replace(paragraph.children)
-      end
+      fragment = Nokogiri::HTML4::DocumentFragment.parse(source)
 
       in_attributes = fragment.xpath(".//@*").flat_map { |attribute| attribute.value.scan(TOKEN).flatten }.map(&:to_i)
-      fragment.to_xhtml(encoding: "UTF-8").strip
+      # Unformatted, so the HTML keeps its own whitespace
+      fragment.to_xml(encoding: "UTF-8", save_with: Nokogiri::XML::Node::SaveOptions::AS_XHTML).strip
         .gsub(TOKEN_ATTRIBUTE, '\1') # Liquid between attributes
         .gsub(TOKEN) do
           index = Regexp.last_match(1).to_i

@@ -682,7 +682,7 @@ It takes the name of an uploaded image (as `image_url` does), a URL, or a stored
 
 ### Converting old templates
 
-Templates made before Nuntius 2 have an old layout (an HTML layout with `{{ content }}`) and a Markdown or HTML body. They keep working as they are. To move one to the email editor, open it, choose a layout under "Convert into layout" and convert it: its body goes into one HTML block in the layout's Content block, exactly as it is sent now, and its old layout and body are kept in `converted_from`.
+Templates made before Nuntius 2 have an old layout (an HTML layout with `{{ content }}`) and an HTML body. They keep working as they are, but their body is sent as HTML: Nuntius 2 no longer renders it as Markdown. To move one to the email editor, open it, choose a layout under "Convert into layout" and convert it: its body goes into one HTML block in the layout's Content block, exactly as it is sent now, and its old layout and body are kept in `converted_from`.
 
 Liquid that MJML can't take is written another way that means the same (`a < b` becomes `b > a`; double quotes in Liquid inside an attribute become single quotes). A template with Liquid that compares with `<` or `>` inside an HTML tag, like `<span {% if late > 0 %}style="color: red"{% endif %}>`, isn't converted: put the condition around the tag first.
 

@@ -111,7 +111,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 ### Removed
 
 - **`timebased_scope` no longer works.** A messenger that still calls it gets a warning, and the scope is ignored: no event is made of it, and templates with its event are no longer sent (`Nuntius::TimebasedEventsJob` logs a warning for each). Send around the model's timestamps instead, with conditions for what else the scope selected; see step 10 of [Upgrading from 1.x](#upgrading-from-1x). `Nuntius::MessageMessenger`'s `after_opened`, `after_clicked` and `after_sent` scopes are gone too (they queried a model of one app rather than messages); messages' `opened_at`, `clicked_at` and `last_sent_at` are timestamps.
-- Markdown and Trix editing of mail templates and campaigns. Templates with an old layout keep sending as before until you convert them.
+- Markdown and Trix editing of mail templates and campaigns. Templates with an old layout keep sending until you convert them, but their body is no longer rendered as Markdown (with kramdown): it is sent as the HTML it is. Write a Markdown body as HTML before upgrading.
 - The `{{ subscriber_link }}` variable and the `subscriber_url_text` translation; use the Manage subscription block. `Subscriber#link` is replaced by `Subscriber#url(message)`.
 - `Nuntius::Concerns::MetadataScoped`, with the jsonb scopes it brought (`metadata_in`, `metadata_eql`, …), and the configuration options `metadata_fields`, `metadata_humanize`, `add_metadata` and `default_template_scope`.
 - The metadata columns in the admin tables, and the metadata editors of campaigns, layouts, lists and locales.

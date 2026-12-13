@@ -445,8 +445,6 @@ module Nuntius
         elsif attr == :html && email_design?
           # Already a whole email: only Liquid is left to render
           ::Liquidum.render(source, {assigns: assigns.merge("template" => self), registers: {"template" => self}}.merge(options.except(:layout)))
-        elsif attr == :html
-          ::Liquidum.render(source, {filter: "markdown", assigns: assigns.merge("template" => self), registers: {"template" => self}}.merge(options))
         else
           ::Liquidum.render(source, {assigns: assigns.merge("template" => self), registers: {"template" => self}}.merge(options))
         end

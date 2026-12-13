@@ -182,7 +182,7 @@ class AdminEmailDesignTest < ActionDispatch::IntegrationTest
   end
 
   test "a template with an old layout keeps its old fields" do
-    template = Nuntius::Template.create!(template_attributes(layout_id: nil, old_layout: nuntius_old_layouts(:one), subject: "Hi", html: "# Hello"))
+    template = Nuntius::Template.create!(template_attributes(layout_id: nil, old_layout: nuntius_old_layouts(:one), subject: "Hi", html: "<h1>Hello</h1>"))
 
     get "/nuntius/admin/templates/#{template.id}/edit"
 

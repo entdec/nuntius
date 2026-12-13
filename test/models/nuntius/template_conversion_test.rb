@@ -17,16 +17,15 @@ module Nuntius
     test "HTML stays as it is, with closed tags and its Liquid" do
       html = body_html(%(<table width="600"><tr><td>Hi {{ name }}<br><a href="{{ order.url }}">Order</a></td></tr></table>))
 
-      # Markdown indents HTML blocks, as it does when sending now
-      assert_equal %(<table width="600"><tr><td>Hi {{ name }}<br /><a href="{{ order.url }}">Order</a></td></tr></table>), html.gsub(/>\s+</, "><")
+      assert_equal %(<table width="600"><tr><td>Hi {{ name }}<br /><a href="{{ order.url }}">Order</a></td></tr></table>), html
     end
 
-    test "plain text becomes paragraphs, as Markdown sends it now" do
-      assert_equal "<p>{{ name }} cancelled.</p>\n\n<p>Kind regards</p>", body_html("{{ name }} cancelled.\n\nKind regards")
+    test "text is no Markdown: it stays as it is, without paragraphs" do
+      assert_equal "{{ name }} *cancelled*.\n\nKind regards", body_html("{{ name }} *cancelled*.\n\nKind regards")
     end
 
-    test "lines with only Liquid tags are no paragraphs" do
-      html = body_html("{% assign done_count = 0 %}\n{% assign open_count = 1 %}\n\nDone: {{ done_count }}")
+    test "lines with only Liquid tags stay as they are" do
+      html = body_html("{% assign done_count = 0 %}\n{% assign open_count = 1 %}\n\n<p>Done: {{ done_count }}</p>")
 
       assert_equal "{% assign done_count = 0 %}\n{% assign open_count = 1 %}\n\n<p>Done: {{ done_count }}</p>", html
     end
