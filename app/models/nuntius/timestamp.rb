@@ -3,7 +3,7 @@
 module Nuntius
   # A date or time on a nuntiable model that templates can be sent around,
   # without a timebased_scope: "when a user's born_on is in 4 weeks", "when a
-  # screening's processed_at was 2 weeks ago". The model's date and datetime
+  # appointment's processed_at was 2 weeks ago". The model's date and datetime
   # columns, and the `_at` keys of its stores (store_accessor).
   #
   # A template's event is before_<name> ("is in") or after_<name> ("was ...

@@ -350,7 +350,7 @@ of its stores (`store_accessor :event_stamps, :processed_at`).
 A template is sent when one *is in* or *was* some time *ago*, once or again and again:
 
 - Send via [SMS] based on [a time] when [User] [Born on] [is in] [4] [weeks] [every year]
-- Send via [Email] based on [a time] when [Screening] [Processed at] [was] [2] [weeks] ago [once]
+- Send via [Email] based on [a time] when [Appointment] [Processed at] [was] [2] [weeks] ago [once]
 
 Their events are `before_<name>` and `after_<name>`, so `before_born_on` with the interval
 `4 weeks` and the recurrence `yearly`. A recurrence (every day, week, month, quarter, half year or
@@ -368,8 +368,8 @@ class UserMessenger < ApplicationMessenger
 end
 ```
 
-When there's more to it than the date, add conditions: *[Screening] [Processed at] [was] [2] [days]
-ago*, if *[Screening › State] [is] [processed]* (see [Conditions](#conditions)). Messengers'
+When there's more to it than the date, add conditions: *[Appointment] [Processed at] [was] [2] [days]
+ago*, if *[Appointment › State] [is] [processed]* (see [Conditions](#conditions)). Messengers'
 `timebased_scope` is no longer supported, and ignored with a warning.
 
 The interval is a number of minutes, hours, days, weeks or months.
@@ -495,17 +495,17 @@ config.provider :smtp, transport: :mail, settings: lambda { |message|
 
 ### Conditions
 
-A template or campaign can send only when its conditions are met: *If [all] of the following conditions are met: [Screening › Payment needed?] [is] [true]*. Instead of a Liquid `if` around the recipient,
+A template or campaign can send only when its conditions are met: *If [all] of the following conditions are met: [Appointment › Payment needed?] [is] [true]*. Instead of a Liquid `if` around the recipient,
 
 ```liquid
-{% if screening.payment_needed? %}{{ screening.screening_profile.contact.email }}{% endif %}
+{% if appointment.payment_needed? %}{{ appointment.contact.email }}{% endif %}
 ```
 
-the template's To is `{{ screening.screening_profile.contact.email }}` with that condition. When they aren't met there's no message.
+the template's To is `{{ appointment.contact.email }}` with that condition. When they aren't met there's no message.
 
 A condition is one of the Liquid variables the template or campaign renders with (see [Variables](#variables)), compared with *is*, *isn't*, *contains*, *doesn't contain*, *is more than*, *is at least*, *is less than*, *is at most*, *is between*, *is empty* or *isn't empty*: text ignoring case, numbers as numbers, dates and times as dates and times, and true or false as *true*, *yes* or *1*. A list *is* or *contains* a value when one of its elements does. The admin offers the operators for the variable's type, and a variable ending in `?` is true or false.
 
-The form chooses the variables with Liquidum's endpoint, so your app needs to mount it (see [Variables](#variables)); without it they're typed in, like `screening.payment_needed?`. They're stored in a `conditions` column (`{"match" => "all", "rules" => [{"variable", "operator", "value", "value_to"}]}`): copy in the migration with `bin/rails nuntius:install:migrations`. A campaign checks its conditions for each subscriber, with `campaign`, `subscriber` and the subscriber's object.
+The form chooses the variables with Liquidum's endpoint, so your app needs to mount it (see [Variables](#variables)); without it they're typed in, like `appointment.payment_needed?`. They're stored in a `conditions` column (`{"match" => "all", "rules" => [{"variable", "operator", "value", "value_to"}]}`): copy in the migration with `bin/rails nuntius:install:migrations`. A campaign checks its conditions for each subscriber, with `campaign`, `subscriber` and the subscriber's object.
 
 They're checked by Liquidum (`Liquidum::Conditions`, which `Nuntius::Conditions` is), whose JavaScript checks them the same way in the browser.
 

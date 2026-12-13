@@ -32,7 +32,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 - The forms use view components from [entdec-view_components](https://github.com/entdec/view_components), a new dependency from GitHub (add `gem "entdec-view_components", github: "entdec/view_components"` to your Gemfile, and `@import "../builds/tailwind/entdec_view_components";` to your Tailwind CSS): pill selects, a variable picker, conditions, Liquid fields and a code editor (CodeMirror 6, replacing Satis's editor in Nuntius's forms).
 - Liquid fields: a template's From, To and its text for SMS, push and Teams (now a plain text field), its code fields (Voice's TwiML, now with Liquid highlighted, Slack's and Teams' payloads, an old layout's subject and body), and a campaign's From and Voice text, suggest the object's variables while typing `{{`, with a `{ }` button to browse them, like the email editor's fields. They follow the class chosen in the form.
 - A template's description is made from its sentence and conditions (*Email when User activate, if User › Active? is true*) while Auto is checked, which it is by default (`auto_description`): when they change, or when there's no description yet. Typing one unchecks it. Copy in the migration with `bin/rails nuntius:install:migrations`.
-- Conditions on templates and campaigns: *If [all] of the following conditions are met: [Screening › Payment needed?] [is] [true]*, with the Liquid variables they render with and Mensa's operators, chosen as pills. A message is only sent when they're met, so an `{% if %}` around the recipient can go. See [Conditions](README.md#conditions). Copy in the migration with `bin/rails nuntius:install:migrations`. They're Liquidum's (`Liquidum::Conditions`, from 1.5, which the browser has too); `Nuntius::Conditions` is the same class.
+- Conditions on templates and campaigns: *If [all] of the following conditions are met: [Appointment › Payment needed?] [is] [true]*, with the Liquid variables they render with and Mensa's operators, chosen as pills. A message is only sent when they're met, so an `{% if %}` around the recipient can go. See [Conditions](README.md#conditions). Copy in the migration with `bin/rails nuntius:install:migrations`. They're Liquidum's (`Liquidum::Conditions`, from 1.5, which the browser has too); `Nuntius::Conditions` is the same class.
 - Timebased templates send at most `config.timebased_limit` messages in a run (500 by default, or the template's own limit), counted after their conditions. A template that would send more sends nothing, and is disabled and reported (`Nuntius::TimebasedEventsJob::LimitExceeded` through `Rails.error`) until someone checks it. The template's page says whom it sends to today, or this hour. Copy in the migration with `bin/rails nuntius:install:migrations`.
 - Every date and time on a nuntiable object is a timebased event: when it *is in* or *was* some time *ago*, once or every day, week, month, quarter, half year or year (a birthday). Templates get a `recurrence`; dates are sent from `config.timebased_send_hour`; messengers can `hide_timestamps`. See [Timebased events](README.md#timebased-events). Copy in the migration with `bin/rails nuntius:install:migrations`.
 - The template form reads as a sentence: *Send via Email based on [a trigger] on [Order] [shipped]*, or based on [a time] when [User] [Born on] [is in] [4] [weeks] [every year]. Objects by their model names, and events by their names from the messenger's `describe`, `nuntius.events` translations or the state machine (see [Naming triggers](README.md#naming-triggers)).
@@ -110,7 +110,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 
 ### Removed
 
-- **`timebased_scope` no longer works.** A messenger that still calls it gets a warning, and the scope is ignored: no event is made of it, and templates with its event are no longer sent (`Nuntius::TimebasedEventsJob` logs a warning for each). Send around the model's timestamps instead, with conditions for what else the scope selected; see step 10 of [Upgrading from 1.x](#upgrading-from-1x). `Nuntius::MessageMessenger`'s `after_opened`, `after_clicked` and `after_sent` scopes are gone too (they queried screenings); messages' `opened_at`, `clicked_at` and `last_sent_at` are timestamps.
+- **`timebased_scope` no longer works.** A messenger that still calls it gets a warning, and the scope is ignored: no event is made of it, and templates with its event are no longer sent (`Nuntius::TimebasedEventsJob` logs a warning for each). Send around the model's timestamps instead, with conditions for what else the scope selected; see step 10 of [Upgrading from 1.x](#upgrading-from-1x). `Nuntius::MessageMessenger`'s `after_opened`, `after_clicked` and `after_sent` scopes are gone too (they queried a model of one app rather than messages); messages' `opened_at`, `clicked_at` and `last_sent_at` are timestamps.
 - Markdown and Trix editing of mail templates and campaigns. Templates with an old layout keep sending as before until you convert them.
 - The `{{ subscriber_link }}` variable and the `subscriber_url_text` translation; use the Manage subscription block. `Subscriber#link` is replaced by `Subscriber#url(message)`.
 - `Nuntius::Concerns::MetadataScoped`, with the jsonb scopes it brought (`metadata_in`, `metadata_eql`, …), and the configuration options `metadata_fields`, `metadata_humanize`, `add_metadata` and `default_template_scope`.
@@ -203,7 +203,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
 
    When layouts, lists or locales still have metadata besides their account, that migration stops too. `NUNTIUS_DROP_METADATA=1 bin/rails db:migrate` drops it anyway.
 7. **Update your messengers.**
-   - Drop `template_scope`s that only selected the account's templates, like `where("metadata->>'account_id' = ? or metadata->>'global' = 'true'", screening.account_id)`: that is what a messenger does now.
+   - Drop `template_scope`s that only selected the account's templates, like `where("metadata->>'account_id' = ? or metadata->>'global' = 'true'", appointment.account_id)`: that is what a messenger does now.
    - Rewrite the ones that still need to narrow it down with columns instead of metadata, e.g. `metadata_in("account_id", user.account.self_and_ancestor_ids)` becomes `owned_by(user.account.self_and_ancestor_ids)`.
    - When a messenger's object doesn't know its account (`object.account`), give the messenger an `account`: `account ->(flow) { Account.find(flow.account_id) }`. An account sends for itself, and an object without an account falls back to `config.current_account`, which usually isn't set in jobs.
    - Code that read or wrote `metadata` on messages uses `feedback`, `headers` and `envelope_from`. Direct messages (`Nuntius::Message.new(…)`) need an `account`.
@@ -220,14 +220,14 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
     - Change its templates' `event` in a data migration, and add the conditions; then remove the scope from the messenger.
 
     ```ruby
-    # Before, in ScreeningMessenger
+    # Before, in AppointmentMessenger
     timebased_scope :after_processed do |time_range, template|
-      Screening.where("date(event_stamps->>'processed_at') BETWEEN ? AND ?", time_range.first, time_range.last).where(state: "processed")
+      Appointment.where("date(event_stamps->>'processed_at') BETWEEN ? AND ?", time_range.first, time_range.last).where(state: "processed")
     end
 
     # After, in a data migration
-    Nuntius::Template.where(klass: "Screening", event: "after_processed").find_each do |template|
-      rules = template.conditions.fetch("rules", []) + [{"variable" => "screening.state", "operator" => "is", "value" => "processed"}]
+    Nuntius::Template.where(klass: "Appointment", event: "after_processed").find_each do |template|
+      rules = template.conditions.fetch("rules", []) + [{"variable" => "appointment.state", "operator" => "is", "value" => "processed"}]
       template.update!(event: "after_processed_at", conditions: {"match" => "all", "rules" => rules})
     end
     ```

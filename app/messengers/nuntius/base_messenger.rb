@@ -206,7 +206,7 @@ module Nuntius
 
       # Names an event, or a timestamp, for people choosing it in a template:
       #
-      #   describe :after_processed, label: -> { I18n.t("screenings.after_processed") }
+      #   describe :after_processed, label: -> { I18n.t("appointments.after_processed") }
       #   describe :born_on, label: -> { I18n.t("users.birthday") }
       #
       # Without it the label comes from event_label's translations.
