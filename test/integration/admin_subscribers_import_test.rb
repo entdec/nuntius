@@ -77,6 +77,8 @@ class AdminSubscribersImportTest < ActionDispatch::IntegrationTest
     get import_link["href"]
     assert_response :success
 
+    # A signed list id says nothing about the account, so another account's list is the case of a link opened
+    # in another account
     other_list = Nuntius::List.create!(name: "Theirs", slug: "theirs", account: Account.create!(name: "other"))
     get "/arcie/imports/new", params: {resource: "subscriber-list", target: other_list.to_sgid(for: "arcie").to_s}
     assert_response :not_found
