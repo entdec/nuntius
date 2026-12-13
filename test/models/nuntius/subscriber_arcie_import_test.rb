@@ -6,9 +6,22 @@ module Nuntius
   # With config.subscribers_import = :arcie, a list's subscribers are imported with arcie-rails
   class SubscriberArcieImportTest < ActiveSupport::TestCase
     setup do
+      @original_definitions = Nuntius::Subscriber.arcie_definitions
+      @registry = Arcie::Rails.send(:registry)
+      @registered = @registry.key?(Nuntius::Subscriber::ARCIE_RESOURCE)
+      @registered_value = @registry[Nuntius::Subscriber::ARCIE_RESOURCE]
       Nuntius::Subscriber.declare_arcie_importer
       @list = Nuntius::List.create!(name: "Members", slug: "members", account: accounts(:one))
       @other_list = Nuntius::List.create!(name: "Others", slug: "others", account: accounts(:one))
+    end
+
+    teardown do
+      Nuntius::Subscriber.arcie_definitions = @original_definitions
+      if @registered
+        @registry[Nuntius::Subscriber::ARCIE_RESOURCE] = @registered_value
+      else
+        @registry.delete(Nuntius::Subscriber::ARCIE_RESOURCE)
+      end
     end
 
     def import(csv, list = @list)
@@ -37,14 +50,18 @@ module Nuntius
     end
 
     test "list_id and id columns are ignored" do
-      made_up = SecureRandom.uuid
+      other = @other_list.subscribers.create!(email: "other@example.com")
 
-      import("id,list_id,email\n#{made_up},#{@other_list.id},romeo@example.com\n")
+      import("id,list_id,email\n#{other.id},#{@other_list.id},romeo@example.com\n")
 
       subscriber = @list.subscribers.find_by!(email: "romeo@example.com")
       assert_equal @list, subscriber.list
-      assert_not_equal made_up, subscriber.id
-      assert_equal 0, @other_list.subscribers.count
+      assert_not_equal other.id, subscriber.id
+      assert_not_includes subscriber.metadata.to_h.keys, "id"
+      assert_not_includes subscriber.metadata.to_h.keys, "list_id"
+      assert_equal @other_list, other.reload.list
+      assert_equal "other@example.com", other.email
+      assert_equal [other], @other_list.subscribers.to_a
     end
 
     test "extra columns go into metadata" do
@@ -90,14 +107,11 @@ module Nuntius
     end
 
     test "without arcie-rails' targets it says what's missing" do
-      original = Arcie::Rails::Definition.method(:method_defined?)
-      Arcie::Rails::Definition.define_singleton_method(:method_defined?) { |name, *rest| (name == :target_scope) ? false : original.call(name, *rest) }
+      Arcie::Rails::Definition.stub(:method_defined?, ->(name, *) { name != :target_scope }) do
+        error = assert_raises(RuntimeError) { Nuntius::Subscriber.declare_arcie_importer }
 
-      error = assert_raises(RuntimeError) { Nuntius::Subscriber.declare_arcie_importer }
-
-      assert_match(/arcie-rails 0.3/, error.message)
-    ensure
-      Arcie::Rails::Definition.singleton_class.remove_method(:method_defined?)
+        assert_match(/arcie-rails 0.3/, error.message)
+      end
     end
   end
 end
