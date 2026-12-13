@@ -247,7 +247,13 @@ ActiveSupport::Notifications.subscribe("import_subscribers.nuntius") do |event|
 end
 ```
 
-**Importing subscribers.** A list's page has an Import of subscribers from a CSV. An app with its own import turns Nuntius' off with `config.subscribers_import = false`, which takes away the action and its page, and adds its own action to the list's page (see [Admin pages](#admin-pages)), creating subscribers with `list.subscribers.create(...)`.
+**Importing subscribers.** A list's page has an Import of subscribers from a CSV, by `config.subscribers_import`:
+
+- `true` (the default): Nuntius' own import, a page that takes a CSV and queues `ImportSubscribersJob`, which tells its outcome with `import_subscribers.nuntius`.
+- `false`: none. The action and its page are taken away, and the app adds its own action to the list's page (see [Admin pages](#admin-pages)), creating subscribers with `list.subscribers.create(...)`.
+- `:arcie`: the Import opens [arcie-rails](https://github.com/tdegrunt/arcie-rails)' sheet for the list, its rows going into that list and matched by email whatever its case. Nuntius' own import page isn't there (404). arcie-rails is a separate gem that the app adds itself, Nuntius doesn't depend on it: the app has arcie-rails 0.3 or later (and Mensa 0.14.1), runs `arcie:install` and its migrations, mounts its engine, and sets its access control and `Arcie::Rails.current_owner` (as `-> { Current.account }`). Arcie tells the outcome of an import (`Arcie::Rails.after_run`), not `import_subscribers.nuntius`. The lists it can import into are the current account's, so a link to another account's list is a 404.
+
+An app's own importers into a list declare `target_scope: -> { Nuntius::List.visible }` in a `to_prepare`, so they find the same lists.
 
 **More.** To add to every admin page's controller, include your own concern in Nuntius' when your app loads:
 

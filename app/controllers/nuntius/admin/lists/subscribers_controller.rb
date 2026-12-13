@@ -7,8 +7,8 @@ module Nuntius
     module Lists
       class SubscribersController < ApplicationAdminController
         before_action :set_objects
-        # An app with its own import turns Nuntius' off (config.subscribers_import)
-        before_action -> { head :not_found }, only: :import, unless: -> { Nuntius.config.subscribers_import }
+        # An app with its own import, or arcie-rails', turns Nuntius' off (config.subscribers_import)
+        before_action -> { head :not_found }, only: :import, unless: -> { Nuntius.config.subscribers_import == true }
 
         def index
           @subscribers = @list.subscribers.all

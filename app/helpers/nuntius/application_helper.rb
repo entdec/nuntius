@@ -133,7 +133,18 @@ module Nuntius
       return [nuntius_undiscard_action(nuntius.undiscard_admin_list_path(list))] if list.discarded?
 
       [nuntius_action(:new_subscriber, :lists, nuntius.new_admin_list_subscriber_path(list), icon: nuntius_icon(:subscriber)),
-        (nuntius_action(:import_subscribers, :lists, nuntius.import_admin_list_subscribers_path(list), icon: nuntius_icon(:subscribers_import)) if Nuntius.config.subscribers_import)].compact
+        nuntius_import_subscribers_action(list)].compact
+    end
+
+    # Import of a list's subscribers: arcie-rails' sheet for the list (:arcie), Nuntius' own (true), or none
+    def nuntius_import_subscribers_action(list)
+      link = case Nuntius.config.subscribers_import
+      when :arcie
+        arcie.new_import_path(resource: Nuntius::Subscriber::ARCIE_RESOURCE, target: list.to_sgid(for: "arcie").to_s)
+      when true
+        nuntius.import_admin_list_subscribers_path(list)
+      end
+      nuntius_action(:import_subscribers, :lists, link, icon: nuntius_icon(:subscribers_import)) if link
     end
 
     # A saved campaign's or template's: duplicating it, and restoring it when it's discarded
