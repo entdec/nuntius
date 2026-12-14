@@ -185,6 +185,8 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
    ```
 
    Layouts, lists and locales lose their metadata. In 1.x it only held the account; when they hold anything else the migration stops, so move it elsewhere first.
+
+   **Write Markdown in mail templates as HTML, before you upgrade.** Nuntius 1.x rendered a mail template's body as Markdown after its Liquid, so plain paragraphs, `# headings`, `**bold**` and `[links](…)` became HTML, in the body and in the values that went into it, such as its translations (`{{ ".greeting" | t }}`). Nuntius 2 sends the body as it is: Markdown left in it, or in its translations, arrives as literal text. Rewrite it as HTML and keep the Liquid as it is. Campaigns were never rendered as Markdown and need nothing.
 6. **Run the migrations:**
 
    ```sh
@@ -208,7 +210,7 @@ Every template, campaign, list, layout, locale and message now belongs to an acc
    - Rewrite the ones that still need to narrow it down with columns instead of metadata, e.g. `metadata_in("account_id", user.account.self_and_ancestor_ids)` becomes `owned_by(user.account.self_and_ancestor_ids)`.
    - When a messenger's object doesn't know its account (`object.account`), give the messenger an `account`: `account ->(flow) { Account.find(flow.account_id) }`. An account sends for itself, and an object without an account falls back to `config.current_account`, which usually isn't set in jobs.
    - Code that read or wrote `metadata` on messages uses `feedback`, `headers` and `envelope_from`. Direct messages (`Nuntius::Message.new(…)`) need an `account`.
-8. **Make new layouts and convert your templates.** Create layouts in the admin, then convert each template with an old layout from its page. Until then it keeps sending with its old layout.
+8. **Make new layouts and convert your templates.** Create layouts in the admin, then convert each template with an old layout from its page. Until then it keeps sending with its old layout, its body as HTML: write any Markdown as HTML first (step 5), as converting takes the body as it is and doesn't do it afterwards.
 
    Translation keys of a template start with its layout's name. Converting it to a layout with another name moves its translations to the new layout's scope.
 
